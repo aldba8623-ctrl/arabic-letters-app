@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>العربية من الصفر</title>
+<style>
+body{font-family:sans-serif;text-align:center;background:#f7f7f7;padding:16px}
+.letter{display:inline-block;background:#fff;width:64px;height:64px;line-height:64px;font-size:34px;margin:5px;border-radius:14px;box-shadow:0 2px 6px #ccc;cursor:pointer}
+button{background:#0a7a42;color:#fff;border:0;padding:12px 18px;font-size:18px;border-radius:12px;margin:6px;cursor:pointer}
+#word,#built{font-size:34px;margin:18px;min-height:44px}
+</style>
+</head>
+<body>
+<h2>العربية من الصفر</h2>
+<p>دوس على الحرف واسمعه</p>
+<div id="letters"></div>
+<div id="word"></div>
+<hr>
+<h3>جمع الكلمة</h3>
+<div id="built"></div>
+<div id="pieces"></div>
+<button onclick="newWord()">كلمة جديدة</button>
+<button onclick="quiz()">اختبار: فين الحرف؟</button>
+<div id="quiz"></div>
+<script>
+const data=[['أ','أسد'],['ب','باب'],['ت','تفاح'],['ث','ثعلب'],['ج','جمل'],['ح','حصان'],['خ','خبز'],['د','دجاجة'],['ذ','ذئب'],['ر','رجل'],['ز','زرافة'],['س','سمكة'],['ش','شمس'],['ص','صقر'],['ض','ضفدع'],['ط','طائرة'],['ظ','ظبي'],['ع','عين'],['غ','غيمة'],['ف','فيل'],['ق','قمر'],['ك','كتاب'],['ل','ليمون'],['م','موز'],['ن','نجمة'],['ه','هلال'],['و','وردة'],['ي','يد']];
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u)}
+data.forEach(d=>{
+let div=document.createElement('div');div.className='letter';div.textContent=d[0];
+div.onclick=()=>{document.getElementById('word').textContent=d[0]+' - '+d[1];speak(d[1])};
+document.getElementById('letters').appendChild(div);
+});
+const words=['باب','جمل','أسد','قلم','شمس','قمر','كتاب','سمكة'];
+let target='',built='';
+function newWord(){
+target=words[Math.floor(Math.random()*words.length)];built='';
+document.getElementById('built').textContent='؟ ؟ ؟';
+let letters=target.split('').sort(()=>Math.random()-.5);
+document.getElementById('pieces').innerHTML=letters.map(l=>`<button onclick="pick('${l}')">${l}</button>`).join('');
+speak('جمع كلمة '+target);
+}
+function pick(l){
+built+=l;document.getElementById('built').textContent=built;
+if(built===target){alert('صح! '+target);speak(target);newWord()}
+else if(!target.startsWith(built)){alert('غلط، حاول تاني');built='';document.getElementById('built').textContent='؟ ؟ ؟'}
+}
+function quiz(){
+let d=data[Math.floor(Math.random()*data.length)];
+let opts=[d,...data.sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+document.getElementById('quiz').innerHTML='<p>فين حرف '+d[0]+' ؟</p>'+opts.map(x=>`<button onclick="alert('${x[0]}'==='${d[0]}'?'صح! برافو':'غلط')">${x[0]}</button>`).join('');
+}
+newWord();
+</script>
+</body>
+</html>
