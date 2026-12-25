@@ -5,21 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>العربية من الصفر</title>
 <style>
-body{font-family:sans-serif;text-align:center;background:#f7f7f7;padding:16px}
-.letter{display:inline-block;background:#fff;width:64px;height:64px;line-height:64px;font-size:34px;margin:5px;border-radius:14px;box-shadow:0 2px 6px #ccc;cursor:pointer}
-button{background:#0a7a42;color:#fff;border:0;padding:12px 20px;font-size:24px;border-radius:12px;margin:6px;cursor:pointer}
+body{font-family:sans-serif;text-align:center;background:linear-gradient(#fff7d6,#dff3ff);padding:16px;margin:0}
+h2{color:#e65100;font-size:32px}
+.letter{display:inline-block;color:#fff;width:66px;height:66px;line-height:66px;font-size:36px;margin:5px;border-radius:18px;box-shadow:0 3px 8px #bbb;cursor:pointer;font-weight:bold}
+button{background:#0a7a42;color:#fff;border:0;padding:12px 20px;font-size:24px;border-radius:14px;margin:6px;cursor:pointer;font-weight:bold}
 button:disabled{background:#aaa}
-#word,#built{font-size:38px;margin:18px;min-height:48px;letter-spacing:4px}
-#msg{font-size:22px;color:#0a7a42;min-height:30px}
+.haraka{background:#ff9800}
+.haraka.active{background:#d84315;outline:3px solid #333}
+#word,#built{font-size:40px;margin:16px;min-height:50px;letter-spacing:4px;color:#333;font-weight:bold}
+#msg{font-size:24px;color:#0a7a42;min-height:32px;font-weight:bold}
+.card{background:#fff;border-radius:20px;padding:14px;margin:14px 0;box-shadow:0 2px 10px #ccc}
 </style>
 </head>
 <body>
-<h2>العربية من الصفر</h2>
+<h2>🌟 العربية من الصفر 🌟</h2>
+<div class="card">
 <p>دوس على الحرف واسمعه</p>
+<div>
+<button class="haraka active" onclick="setHaraka('',this)">الحرف بس</button>
+<button class="haraka" onclick="setHaraka('َ',this)">فتحة بَ</button>
+<button class="haraka" onclick="setHaraka('ِ',this)">كسرة بِ</button>
+<button class="haraka" onclick="setHaraka('ُ',this)">ضمة بُ</button>
+<button class="haraka" onclick="setHaraka('ْ',this)">سكون بْ</button>
+</div>
 <div id="letters"></div>
 <div id="word"></div>
-<hr>
-<h3>جمع الكلمة</h3>
+</div>
+<div class="card">
+<h3>🧩 جمع الكلمة</h3>
 <p id="hint"></p>
 <div id="built"></div>
 <div id="pieces"></div>
@@ -27,15 +40,37 @@ button:disabled{background:#aaa}
 <button onclick="newWord()">كلمة جديدة</button>
 <button onclick="quiz()">اختبار: فين الحرف؟</button>
 <div id="quiz"></div>
+</div>
 <script>
 const data=[['أ','ألف'],['ب','باء'],['ت','تاء'],['ث','ثاء'],['ج','جيم'],['ح','حاء'],['خ','خاء'],['د','دال'],['ذ','ذال'],['ر','راء'],['ز','زاي'],['س','سين'],['ش','شين'],['ص','صاد'],['ض','ضاد'],['ط','طاء'],['ظ','ظاء'],['ع','عين'],['غ','غين'],['ف','فاء'],['ق','قاف'],['ك','كاف'],['ل','لام'],['م','ميم'],['ن','نون'],['ه','هاء'],['و','واو'],['ي','ياء']];
-function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';speechSynthesis.speak(u)}
-data.forEach(d=>{
-let div=document.createElement('div');div.className='letter';div.textContent=d[0];
-div.onclick=()=>{document.getElementById('word').textContent=d[1];speak(d[1])};
-document.getElementById('letters').appendChild(div);
+const colors=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a','#00acc1'];
+let haraka='';
+function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=.85;speechSynthesis.speak(u)}
+function drawLetters(){
+let box=document.getElementById('letters');box.innerHTML='';
+data.forEach((d,i)=>{
+let div=document.createElement('div');div.className='letter';
+div.style.background=colors[i%colors.length];
+div.textContent=d[0]+haraka;
+div.onclick=()=>{
+if(haraka===''){
+document.getElementById('word').textContent=d[1];speak(d[1]);
+}else{
+let s=d[0]+haraka;
+document.getElementById('word').textContent=s;speak(s);
+}
+};
+box.appendChild(div);
 });
-const words=['باب','جمل','قلم','شمس','قمر','كتاب','سمكة','وردة'];
+}
+function setHaraka(h,btn){
+haraka=h;
+document.querySelectorAll('.haraka').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+drawLetters();
+}
+drawLetters();
+const words=['باب','جمل','قلم','شمس','قمر','كتاب','سمكة','وردة','تفاح','موز','عنب','بيت','نور','بحر','جبل','نهر','طير','حصان','زرافة','فراشة','مدرسة','سيارة','طائرة','حديقة','برتقال','بطيخ','ليمون','خيار','طماطم','أرنب'];
 let target='',built='';
 function showBuilt(){
 let s=built;
@@ -57,16 +92,15 @@ box.appendChild(b);
 }
 function pick(l,btn){
 if(l!==target[built.length]){
-document.getElementById('msg').textContent='غلط، جرب حرف تاني';
-return;
+document.getElementById('msg').textContent='غلط، جرب حرف تاني';return;
 }
 built+=l;btn.disabled=true;showBuilt();
 let name=(data.find(d=>d[0]===l)||[])[1];
 if(name)speak(name);
 if(built===target){
-document.getElementById('msg').textContent='صح! برافو، '+target;
+document.getElementById('msg').textContent='🎉 صح! برافو، '+target;
 setTimeout(()=>speak(target),700);
-setTimeout(newWord,2000);
+setTimeout(newWord,2200);
 }
 }
 function quiz(){
@@ -75,7 +109,7 @@ let opts=[d,...[...data].sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.ra
 document.getElementById('quiz').innerHTML='<p>فين حرف '+d[1]+' ؟</p>';
 opts.forEach(x=>{
 let b=document.createElement('button');b.textContent=x[0];
-b.onclick=()=>{document.getElementById('msg').textContent=x[0]===d[0]?'صح! برافو':'غلط';if(x[0]===d[0])speak(d[1])};
+b.onclick=()=>{document.getElementById('msg').textContent=x[0]===d[0]?'🎉 صح! برافو':'غلط';if(x[0]===d[0])speak(d[1])};
 document.getElementById('quiz').appendChild(b);
 });
 speak('فين حرف '+d[1]);
