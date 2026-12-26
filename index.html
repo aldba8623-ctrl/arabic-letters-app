@@ -12,6 +12,7 @@ h2{color:#e65100;font-size:32px;margin-top:8px}
 button{background:#0a7a42;color:#fff;border:0;padding:12px 20px;font-size:22px;border-radius:14px;margin:6px;cursor:pointer;font-weight:bold;transition:transform 0.1s}
 button:active{transform:scale(0.95)}
 button:disabled{background:#aaa;cursor:default}
+.undo-btn{background:#546e7a}
 .haraka{background:#ff9800}
 .haraka.active{background:#d84315;outline:3px solid #333}
 #word,#built{font-size:40px;margin:16px;min-height:50px;letter-spacing:4px;color:#333;font-weight:bold}
@@ -41,6 +42,7 @@ button:disabled{background:#aaa;cursor:default}
 <div id="built"></div>
 <div id="pieces"></div>
 <div id="msg"></div>
+<button class="undo-btn" onclick="undoLetter()">↩️ رجوع</button>
 <button onclick="newWord()">كلمة جديدة</button>
 <button onclick="quiz()">اختبار: فين الحرف؟</button>
 <div id="quiz"></div>
@@ -91,7 +93,7 @@ function setHaraka(h,btn){
 drawLetters();
 
 const words=['باب','جمل','قلم','شمس','قمر','كتاب','سمكة','وردة','تفاح','موز','عنب','بيت','نور','بحر','جبل','نهر','طير','حصان','زرافة','فراشة','مدرسة','سيارة','طائرة','حديقة','برتقال','بطيخ','ليمون','خيار','طماطم','أرنب'];
-let target='',built='';
+let target='',built='',pickedButtons=[];
 
 function showBuilt(){
   let s=built;
@@ -102,6 +104,7 @@ function showBuilt(){
 function newWord(){
   target=words[Math.floor(Math.random()*words.length)];
   built='';
+  pickedButtons=[];
   document.getElementById('hint').textContent='جمع كلمة: '+target;
   document.getElementById('msg').textContent='';
   document.getElementById('quiz').innerHTML='';
@@ -126,6 +129,7 @@ function pick(l,btn){
   document.getElementById('msg').textContent='';
   built+=l;
   btn.disabled=true;
+  pickedButtons.push(btn);
   showBuilt();
   let name=(data.find(d=>d[0]===l)||[])[1] || extraNames[l];
   if(name)speak(name);
@@ -136,10 +140,19 @@ function pick(l,btn){
   }
 }
 
+function undoLetter(){
+  if(!built.length) return;
+  built=built.slice(0,-1);
+  let lastBtn=pickedButtons.pop();
+  if(lastBtn) lastBtn.disabled=false;
+  document.getElementById('msg').style.color='#0a7a42';
+  document.getElementById('msg').textContent='';
+  showBuilt();
+}
+
 function quiz(){
   document.getElementById('msg').textContent='';
   let d=data[Math.floor(Math.random()*data.length)];
-  // استبعاد الحرف الصحيح لمنع تكراره في الاختيارات
   let others=data.filter(x=>x[0]!==d[0]).sort(()=>Math.random()-.5).slice(0,3);
   let opts=[d,...others].sort(()=>Math.random()-.5);
   
