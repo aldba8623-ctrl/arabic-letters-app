@@ -1,27 +1,41 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>العربية من الصفر</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;text-align:center;background:linear-gradient(#fff7d6,#dff3ff);padding:6px;margin:0}
-h2{color:#e65100;font-size:34px;margin:8px}
-.tabs{display:flex;gap:4px;width:100%}
-.tab{flex:1;background:#607d8b;color:#fff;border:0;padding:12px 2px;font-size:17px;border-radius:12px;font-weight:bold;cursor:pointer;white-space:nowrap}
+body{font-family:sans-serif;text-align:center;
+background:linear-gradient(#fff7d6,#dff3ff);
+padding:6px;margin:0}
+h2{color:#e65100;font-size:34px}
+.tabs{display:flex;gap:4px}
+.tab{flex:1;background:#607d8b;color:#fff;border:0;
+padding:12px 2px;font-size:17px;border-radius:12px;
+font-weight:bold;white-space:nowrap}
 .tab.active{background:#e65100}
-.haraka,button{color:#fff;border:0;padding:14px 16px;font-size:22px;border-radius:14px;margin:4px;font-weight:bold;cursor:pointer}
-.haraka{background:#ff9800}.haraka.active{background:#d84315}
+.haraka,button{color:#fff;border:0;padding:14px 16px;
+font-size:22px;border-radius:14px;margin:4px;font-weight:bold}
+.haraka{background:#ff9800}
+.haraka.active{background:#d84315}
 button{background:#0a7a42}
-.card{background:#fff;border-radius:20px;padding:14px 6px;margin:10px 0;width:100%}
-.letter,.num{display:inline-block;color:#fff;width:17%;height:64px;line-height:64px;font-size:34px;margin:4px 1%;border-radius:16px;font-weight:bold;cursor:pointer}
-#word,#numWord{font-size:40px;font-weight:bold;margin:10px;min-height:48px}
-#pic{font-size:200px;line-height:1.15;cursor:pointer}
+.card{background:#fff;border-radius:20px;
+padding:14px 6px;margin:10px 0}
+.letter,.num{display:inline-block;color:#fff;width:17%;
+height:64px;line-height:64px;font-size:34px;
+margin:4px 1%;border-radius:16px;font-weight:bold}
+#word,#numWord{font-size:40px;font-weight:bold;
+margin:10px;min-height:48px}
+#pic{font-size:200px;line-height:1.15}
 #picWord{font-size:50px;font-weight:bold}
-.item{display:inline-block;font-size:80px;margin:10px;cursor:pointer}
+.item{display:inline-block;font-size:80px;margin:10px}
 .item div{font-size:26px;font-weight:bold}
-.dot{width:84px;height:84px;border-radius:50%;margin:6px;box-shadow:0 2px 6px #bbb}
+.dot{width:84px;height:84px;border-radius:50%;margin:6px}
 p{font-size:22px}
-</style></head><body>
+</style>
+</head>
+<body>
 <h2>🌟 العربية من الصفر 🌟</h2>
 <div class="tabs">
 <button class="tab active" onclick="showTab('t1',this)">الحروف</button>
@@ -32,34 +46,161 @@ p{font-size:22px}
 </div>
 
 <div id="t1">
-<div class="card"><p>دوس على الحرف واسمعه</p>
+<div class="card">
+<p>دوس على الحرف واسمعه</p>
 <button class="haraka active" onclick="setH(0,this)">الحرف بس</button>
 <button class="haraka" onclick="setH(1614,this)">فتحة</button>
 <button class="haraka" onclick="setH(1616,this)">كسرة</button>
 <button class="haraka" onclick="setH(1615,this)">ضمة</button>
 <button class="haraka" onclick="setH(1618,this)">سكون</button>
-<div id="letters"></div><div id="word"></div></div>
-<div class="card"><div id="pic" onclick="speak(cur)">🦋</div>
+<div id="letters"></div>
+<div id="word"></div>
+</div>
+<div class="card">
+<div id="pic" onclick="speak(cur)">🦋</div>
 <div id="picWord">فراشة</div>
-<button onclick="newPic()">صورة جديدة</button></div>
+<button onclick="newPic()">صورة جديدة</button>
+</div>
 </div>
 
-<div id="t2" style="display:none"><div class="card"><p>دوس على الرقم</p><div id="numbers"></div><div id="numWord"></div></div></div>
-<div id="t3" style="display:none"><div class="card"><p>دوس على اللون</p><div id="colors"></div></div></div>
-<div id="t4" style="display:none"><div class="card"><p>دوس على الحيوان</p><div id="animals"></div></div></div>
-<div id="t5" style="display:none"><div class="card"><p>دوس على الفاكهة</p><div id="fruits"></div></div></div>
+<div id="t2" style="display:none">
+<div class="card"><p>دوس على الرقم</p>
+<div id="numbers"></div><div id="numWord"></div>
+</div></div>
+
+<div id="t3" style="display:none">
+<div class="card"><p>دوس على اللون</p>
+<div id="colors"></div></div></div>
+
+<div id="t4" style="display:none">
+<div class="card"><p>دوس على الحيوان</p>
+<div id="animals"></div></div></div>
+
+<div id="t5" style="display:none">
+<div class="card"><p>دوس على الفاكهة</p>
+<div id="fruits"></div></div></div>
 
 <script>
-function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=.85;speechSynthesis.speak(u)}
-function showTab(id,b){['t1','t2','t3','t4','t5'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
-const C=['#e53935','#fb8c00','#fbc02d','#43a047','#1e88e5','#8e24aa','#ec407a','#00acc1'];
-const D=[['أ','ألف'],['ب','باء'],['ت','تاء'],['ث','ثاء'],['ج','جيم'],['ح','حاء'],['خ','خاء'],['د','دال'],['ذ','ذال'],['ر','راء'],['ز','زاي'],['س','سين'],['ش','شين'],['ص','صاد'],['ض','ضاد'],['ط','طاء'],['ظ','ظاء'],['ع','عين'],['غ','غين'],['ف','فاء'],['ق','قاف'],['ك','كاف'],['ل','لام'],['م','ميم'],['ن','نون'],['ه','هاء'],['و','واو'],['ي','ياء']];
+function speak(t){
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);
+u.lang='ar-EG';u.rate=.85;
+speechSynthesis.speak(u);
+}
+function showTab(id,b){
+['t1','t2','t3','t4','t5'].forEach(function(x){
+document.getElementById(x).style.display='none';
+});
+document.getElementById(id).style.display='block';
+document.querySelectorAll('.tab').forEach(function(x){
+x.classList.remove('active');
+});
+b.classList.add('active');
+}
+const C=['#e53935','#fb8c00','#fbc02d','#43a047',
+'#1e88e5','#8e24aa','#ec407a','#00acc1'];
+const D=[
+['أ','ألف'],['ب','باء'],['ت','تاء'],['ث','ثاء'],
+['ج','جيم'],['ح','حاء'],['خ','خاء'],['د','دال'],
+['ذ','ذال'],['ر','راء'],['ز','زاي'],['س','سين'],
+['ش','شين'],['ص','صاد'],['ض','ضاد'],['ط','طاء'],
+['ظ','ظاء'],['ع','عين'],['غ','غين'],['ف','فاء'],
+['ق','قاف'],['ك','كاف'],['ل','لام'],['م','ميم'],
+['ن','نون'],['ه','هاء'],['و','واو'],['ي','ياء']
+];
 let H='',cur='فراشة';
-function draw(){let box=document.getElementById('letters');box.innerHTML='';D.forEach((d,i)=>{let e=document.createElement('div');e.className='letter';e.style.background=C[i%8];e.textContent=d[0]+H;e.onclick=()=>{let s=H?d[0]+H:d[1];document.getElementById('word').textContent=s;speak(s)};box.appendChild(e)})}
-function setH(code,b){H=code?String.fromCharCode(code):'';document.querySelectorAll('.haraka').forEach(x=>x.classList.remove('active'));b.classList.add('active');draw()}
+function draw(){
+let box=document.getElementById('letters');
+box.innerHTML='';
+D.forEach(function(d,i){
+let e=document.createElement('div');
+e.className='letter';
+e.style.background=C[i%8];
+e.textContent=d[0]+H;
+e.onclick=function(){
+let s=H?d[0]+H:d[1];
+document.getElementById('word').textContent=s;
+speak(s);
+};
+box.appendChild(e);
+});
+}
+function setH(code,b){
+H=code?String.fromCharCode(code):'';
+document.querySelectorAll('.haraka').forEach(function(x){
+x.classList.remove('active');
+});
+b.classList.add('active');
 draw();
-const P=[['🦋','فراشة'],['🍎','تفاح'],['🐪','جمل'],['☀️','شمس'],['🌙','قمر'],['🐟','سمكة'],['🌹','وردة'],['🍌','موز'],['🍇','عنب'],['🏠','بيت'],['🐦','طير'],['🐴','حصان'],['🦒','زرافة'],['🚗','سيارة'],['✈️','طائرة'],['🌳','شجرة'],['🍊','برتقال'],['🍉','بطيخ'],['🐰','أرنب'],['⭐','نجمة']];
-function newPic(){let p=P[Math.floor(Math.random()*P.length)];document.getElementById('pic').textContent=p[0];document.getElementById('picWord').textContent=p[1];cur=p[1];speak(cur)}
-const N=[['١','واحد'],['٢','اتنين'],['٣','تلاتة'],['٤','أربعة'],['٥','خمسة'],['٦','ستة'],['٧','سبعة'],['٨','تمانية'],['٩','تسعة'],['١٠','عشرة']];
-N.forEach((n,i)=>{let e=document.createElement('div');e.className='num';e.style.background=C[i%8];e.textContent=n[0];e.onclick=()=>{document.getElementById('numWord').textContent=n[1];speak(n[1])};document.getElementById('numbers').appendChild(e)});
-[['#e53935','أحمر'],['#1e88e5','أزرق'],['#43a047','أخضر'],['#fdd835','أصفر
+}
+draw();
+const P=[
+['🦋','فراشة'],['🍎','تفاح'],['🐪','جمل'],
+['☀️','شمس'],['🌙','قمر'],['🐟','سمكة'],
+['🌹','وردة'],['🍌','موز'],['🍇','عنب'],
+['🏠','بيت'],['🐦','طير'],['🐴','حصان'],
+['🦒','زرافة'],['🚗','سيارة'],['✈️','طائرة'],
+['🌳','شجرة'],['🍊','برتقال'],['🍉','بطيخ'],
+['🐰','أرنب'],['⭐','نجمة']
+];
+function newPic(){
+let p=P[Math.floor(Math.random()*P.length)];
+document.getElementById('pic').textContent=p[0];
+document.getElementById('picWord').textContent=p[1];
+cur=p[1];speak(cur);
+}
+const N=[
+['١','واحد'],['٢','اتنين'],['٣','تلاتة'],
+['٤','أربعة'],['٥','خمسة'],['٦','ستة'],
+['٧','سبعة'],['٨','تمانية'],['٩','تسعة'],
+['١٠','عشرة']
+];
+N.forEach(function(n,i){
+let e=document.createElement('div');
+e.className='num';
+e.style.background=C[i%8];
+e.textContent=n[0];
+e.onclick=function(){
+document.getElementById('numWord').textContent=n[1];
+speak(n[1]);
+};
+document.getElementById('numbers').appendChild(e);
+});
+const COL=[
+['#e53935','أحمر'],['#1e88e5','أزرق'],
+['#43a047','أخضر'],['#fdd835','أصفر'],
+['#fb8c00','برتقالي'],['#8e24aa','بنفسجي'],
+['#ec407a','وردي'],['#795548','بني'],
+['#000','أسود'],['#eee','أبيض']
+];
+COL.forEach(function(c){
+let e=document.createElement('span');
+e.style.display='inline-block';
+e.innerHTML='<div class="dot" style="background:'+c[0]+'"></div><b>'+c[1]+'</b>';
+e.onclick=function(){speak(c[1])};
+document.getElementById('colors').appendChild(e);
+});
+function fill(id,a){
+a.forEach(function(it){
+let e=document.createElement('div');
+e.className='item';
+e.innerHTML=it[0]+'<div>'+it[1]+'</div>';
+e.onclick=function(){speak(it[1])};
+document.getElementById(id).appendChild(e);
+});
+}
+fill('animals',[
+['🦁','أسد'],['🐪','جمل'],['🐴','حصان'],
+['🦒','زرافة'],['🐰','أرنب'],['🐟','سمكة'],
+['🦋','فراشة'],['🐦','طير'],['🐘','فيل'],
+['🐒','قرد']
+]);
+fill('fruits',[
+['🍎','تفاح'],['🍌','موز'],['🍇','عنب'],
+['🍊','برتقال'],['🍉','بطيخ'],['🍋','ليمون'],
+['🍓','فراولة'],['🍐','كمثرى'],['🍑','خوخ'],
+['🥭','مانجو']
+]);
+</script>
+</body>
+</html>
