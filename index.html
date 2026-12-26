@@ -1,55 +1,65 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>العربية من الصفر</title>
 <style>
-body{font-family:sans-serif;text-align:center;background:linear-gradient(#fff7d6,#dff3ff);padding:12px;margin:0;min-height:100vh}
-h2{color:#e65100;font-size:28px;margin:6px}
-.tab{background:#607d8b;color:#fff;border:0;padding:10px 12px;font-size:18px;border-radius:12px;margin:3px;cursor:pointer;font-weight:bold}
-.tab.active{background:#e65100;outline:3px solid #333}
-.letter{display:inline-block;color:#fff;width:48px;height:48px;line-height:48px;font-size:26px;margin:4px;border-radius:14px;box-shadow:0 2px 6px #bbb;cursor:pointer;font-weight:bold}
-button{background:#0a7a42;color:#fff;border:0;padding:10px 16px;font-size:18px;border-radius:12px;margin:4px;cursor:pointer;font-weight:bold}
-.haraka{background:#ff9800}
-.haraka.active{background:#d84315;outline:3px solid #333}
-#word{font-size:36px;margin:10px;min-height:44px;color:#333;font-weight:bold}
-#pic{font-size:170px;line-height:1.15;margin:10px;cursor:pointer}
-#picWord{font-size:44px;font-weight:bold;color:#333;margin:6px}
-.card{background:#fff;border-radius:20px;padding:12px;margin:12px auto;max-width:700px;box-shadow:0 2px 10px #ccc}
+body{font-family:sans-serif;text-align:center;background:linear-gradient(#fff7d6,#dff3ff);padding:12px;margin:0}
+h2{color:#e65100}
+.tab,.haraka,button{color:#fff;border:0;padding:10px 12px;font-size:18px;border-radius:12px;margin:3px;font-weight:bold;cursor:pointer}
+.tab{background:#607d8b}.tab.active{background:#e65100}
+.haraka{background:#ff9800}.haraka.active{background:#d84315}
+button{background:#0a7a42}
+.card{background:#fff;border-radius:20px;padding:12px;margin:12px auto;max-width:700px}
+.letter,.num{display:inline-block;color:#fff;width:48px;height:48px;line-height:48px;font-size:26px;margin:4px;border-radius:14px;font-weight:bold;cursor:pointer}
+#word,#numWord{font-size:36px;font-weight:bold;margin:10px;min-height:44px}
+#pic{font-size:170px;line-height:1.15;cursor:pointer}
+#picWord{font-size:44px;font-weight:bold}
 .item{display:inline-block;font-size:64px;margin:8px;cursor:pointer}
-.item div{font-size:22px;font-weight:bold;color:#333}
-.colorDot{display:inline-block;width:70px;height:70px;border-radius:50%;margin:8px;cursor:pointer;box-shadow:0 2px 6px #bbb;vertical-align:top}
-.colorName{font-size:20px;font-weight:bold;color:#333}
-.num{display:inline-block;color:#fff;width:58px;height:58px;line-height:58px;font-size:32px;margin:5px;border-radius:16px;cursor:pointer;font-weight:bold}
-</style>
-</head>
-<body>
+.item div{font-size:22px;font-weight:bold}
+.dot{width:70px;height:70px;border-radius:50%;margin:6px;box-shadow:0 2px 6px #bbb}
+</style></head><body>
 <h2>🌟 العربية من الصفر 🌟</h2>
-
 <div>
-<button class="tab active" onclick="showTab('lettersTab',this)">الحروف</button>
-<button class="tab" onclick="showTab('numbersTab',this)">الأرقام</button>
-<button class="tab" onclick="showTab('colorsTab',this)">الألوان</button>
-<button class="tab" onclick="showTab('animalsTab',this)">الحيوانات</button>
-<button class="tab" onclick="showTab('fruitsTab',this)">الفواكه</button>
+<button class="tab active" onclick="showTab('t1',this)">الحروف</button>
+<button class="tab" onclick="showTab('t2',this)">الأرقام</button>
+<button class="tab" onclick="showTab('t3',this)">الألوان</button>
+<button class="tab" onclick="showTab('t4',this)">الحيوانات</button>
+<button class="tab" onclick="showTab('t5',this)">الفواكه</button>
 </div>
 
-<div id="lettersTab">
-<div class="card">
-<p>دوس على الحرف واسمعه</p>
-<div>
-<button class="haraka active" onclick="setHaraka('',this)">الحرف بس</button>
-<button class="haraka" onclick="setHaraka('َ',this)">فتحة بَ</button>
-<button class="haraka" onclick="setHaraka('ِ',this)">كسرة بِ</button>
-<button class="haraka" onclick="setHaraka('ُ',this)">ضمة بُ</button>
-<button class="haraka" onclick="setHaraka('ْ',this)">سكون بْ</button>
-</div>
-<div id="letters"></div>
-<div id="word"></div>
-</div>
-<div class="card">
-<div id="pic" onclick="speak(currentWord)">🦋</div>
+<div id="t1">
+<div class="card"><p>دوس على الحرف واسمعه</p>
+<button class="haraka active" onclick="setH(0,this)">الحرف بس</button>
+<button class="haraka" onclick="setH(1614,this)">فتحة</button>
+<button class="haraka" onclick="setH(1616,this)">كسرة</button>
+<button class="haraka" onclick="setH(1615,this)">ضمة</button>
+<button class="haraka" onclick="setH(1618,this)">سكون</button>
+<div id="letters"></div><div id="word"></div></div>
+<div class="card"><div id="pic" onclick="speak(cur)">🦋</div>
 <div id="picWord">فراشة</div>
-<button onclick="newPic()">صورة جديدة</button>
-</div
+<button onclick="newPic()">صورة جديدة</button></div>
+</div>
+
+<div id="t2" style="display:none"><div class="card"><p>دوس على الرقم</p><div id="numbers"></div><div id="numWord"></div></div></div>
+<div id="t3" style="display:none"><div class="card"><p>دوس على اللون</p><div id="colors"></div></div></div>
+<div id="t4" style="display:none"><div class="card"><p>دوس على الحيوان</p><div id="animals"></div></div></div>
+<div id="t5" style="display:none"><div class="card"><p>دوس على الفاكهة</p><div id="fruits"></div></div></div>
+
+<script>
+function speak(t){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ar-EG';u.rate=.85;speechSynthesis.speak(u)}
+function showTab(id,b){['t1','t2','t3','t4','t5'].forEach(x=>document.getElementById(x).style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+const C=['#e53935','#fb8c00','#fbc02d','#43a047','#1e88e5','#8e24aa','#ec407a','#00acc1'];
+const D=[['أ','ألف'],['ب','باء'],['ت','تاء'],['ث','ثاء'],['ج','جيم'],['ح','حاء'],['خ','خاء'],['د','دال'],['ذ','ذال'],['ر','راء'],['ز','زاي'],['س','سين'],['ش','شين'],['ص','صاد'],['ض','ضاد'],['ط','طاء'],['ظ','ظاء'],['ع','عين'],['غ','غين'],['ف','فاء'],['ق','قاف'],['ك','كاف'],['ل','لام'],['م','ميم'],['ن','نون'],['ه','هاء'],['و','واو'],['ي','ياء']];
+let H='',cur='فراشة';
+function draw(){let box=document.getElementById('letters');box.innerHTML='';D.forEach((d,i)=>{let e=document.createElement('div');e.className='letter';e.style.background=C[i%8];e.textContent=d[0]+H;e.onclick=()=>{let s=H?d[0]+H:d[1];document.getElementById('word').textContent=s;speak(s)};box.appendChild(e)})}
+function setH(code,b){H=code?String.fromCharCode(code):'';document.querySelectorAll('.haraka').forEach(x=>x.classList.remove('active'));b.classList.add('active');draw()}
+draw();
+const P=[['🦋','فراشة'],['🍎','تفاح'],['🐪','جمل'],['☀️','شمس'],['🌙','قمر'],['🐟','سمكة'],['🌹','وردة'],['🍌','موز'],['🍇','عنب'],['🏠','بيت'],['🐦','طير'],['🐴','حصان'],['🦒','زرافة'],['🚗','سيارة'],['✈️','طائرة'],['🌳','شجرة'],['🍊','برتقال'],['🍉','بطيخ'],['🐰','أرنب'],['⭐','نجمة']];
+function newPic(){let p=P[Math.floor(Math.random()*P.length)];document.getElementById('pic').textContent=p[0];document.getElementById('picWord').textContent=p[1];cur=p[1];speak(cur)}
+const N=[['١','واحد'],['٢','اتنين'],['٣','تلاتة'],['٤','أربعة'],['٥','خمسة'],['٦','ستة'],['٧','سبعة'],['٨','تمانية'],['٩','تسعة'],['١٠','عشرة']];
+N.forEach((n,i)=>{let e=document.createElement('div');e.className='num';e.style.background=C[i%8];e.textContent=n[0];e.onclick=()=>{document.getElementById('numWord').textContent=n[1];speak(n[1])};document.getElementById('numbers').appendChild(e)});
+[['#e53935','أحمر'],['#1e88e5','أزرق'],['#43a047','أخضر'],['#fdd835','أصفر'],['#fb8c00','برتقالي'],['#8e24aa','بنفسجي'],['#ec407a','وردي'],['#795548','بني'],['#000','أسود'],['#eee','أبيض']].forEach(c=>{let e=document.createElement('span');e.style.display='inline-block';e.innerHTML='<div class="dot" style="background:'+c[0]+'"></div><b>'+c[1]+'</b>';e.onclick=()=>speak(c[1]);document.getElementById('colors').appendChild(e)});
+function fill(id,a){a.forEach(it=>{let e=document.createElement('div');e.className='item';e.innerHTML=it[0]+'<div>'+it[1]+'</div>';e.onclick=()=>speak(it[1]);document.getElementById(id).appendChild(e)})}
+fill('animals',[['🦁','أسد'],['🐪','جمل'],['🐴','حصان'],['🦒','زرافة'],['🐰','أرنب'],['🐟','سمكة'],['🦋','فراشة'],['🐦','طير'],['🐘','فيل'],['🐒','قرد']]);
+fill('fruits',[['🍎','تفاح'],['🍌','موز'],['🍇','عنب'],['🍊','برتقال'],['🍉','بطيخ'],['🍋','ليمون'],['🍓','فراولة'],['🍐','كمثرى'],['🍑','خوخ'],['🥭','مانجو']]);
+</script></body></html>
