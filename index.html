@@ -3,23 +3,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>العربية من الصفر</title>
 <style>
-body{font-family:sans-serif;text-align:center;background:linear-gradient(#fff7d6,#dff3ff);padding:12px;margin:0}
-h2{color:#e65100}
-.tab,.haraka,button{color:#fff;border:0;padding:10px 12px;font-size:18px;border-radius:12px;margin:3px;font-weight:bold;cursor:pointer}
-.tab{background:#607d8b}.tab.active{background:#e65100}
+*{box-sizing:border-box}
+body{font-family:sans-serif;text-align:center;background:linear-gradient(#fff7d6,#dff3ff);padding:6px;margin:0}
+h2{color:#e65100;font-size:34px;margin:8px}
+.tabs{display:flex;gap:4px;width:100%}
+.tab{flex:1;background:#607d8b;color:#fff;border:0;padding:12px 2px;font-size:17px;border-radius:12px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.tab.active{background:#e65100}
+.haraka,button{color:#fff;border:0;padding:14px 16px;font-size:22px;border-radius:14px;margin:4px;font-weight:bold;cursor:pointer}
 .haraka{background:#ff9800}.haraka.active{background:#d84315}
 button{background:#0a7a42}
-.card{background:#fff;border-radius:20px;padding:12px;margin:12px auto;max-width:700px}
-.letter,.num{display:inline-block;color:#fff;width:48px;height:48px;line-height:48px;font-size:26px;margin:4px;border-radius:14px;font-weight:bold;cursor:pointer}
-#word,#numWord{font-size:36px;font-weight:bold;margin:10px;min-height:44px}
-#pic{font-size:170px;line-height:1.15;cursor:pointer}
-#picWord{font-size:44px;font-weight:bold}
-.item{display:inline-block;font-size:64px;margin:8px;cursor:pointer}
-.item div{font-size:22px;font-weight:bold}
-.dot{width:70px;height:70px;border-radius:50%;margin:6px;box-shadow:0 2px 6px #bbb}
+.card{background:#fff;border-radius:20px;padding:14px 6px;margin:10px 0;width:100%}
+.letter,.num{display:inline-block;color:#fff;width:17%;height:64px;line-height:64px;font-size:34px;margin:4px 1%;border-radius:16px;font-weight:bold;cursor:pointer}
+#word,#numWord{font-size:40px;font-weight:bold;margin:10px;min-height:48px}
+#pic{font-size:200px;line-height:1.15;cursor:pointer}
+#picWord{font-size:50px;font-weight:bold}
+.item{display:inline-block;font-size:80px;margin:10px;cursor:pointer}
+.item div{font-size:26px;font-weight:bold}
+.dot{width:84px;height:84px;border-radius:50%;margin:6px;box-shadow:0 2px 6px #bbb}
+p{font-size:22px}
 </style></head><body>
 <h2>🌟 العربية من الصفر 🌟</h2>
-<div>
+<div class="tabs">
 <button class="tab active" onclick="showTab('t1',this)">الحروف</button>
 <button class="tab" onclick="showTab('t2',this)">الأرقام</button>
 <button class="tab" onclick="showTab('t3',this)">الألوان</button>
@@ -58,8 +62,4 @@ const P=[['🦋','فراشة'],['🍎','تفاح'],['🐪','جمل'],['☀️','
 function newPic(){let p=P[Math.floor(Math.random()*P.length)];document.getElementById('pic').textContent=p[0];document.getElementById('picWord').textContent=p[1];cur=p[1];speak(cur)}
 const N=[['١','واحد'],['٢','اتنين'],['٣','تلاتة'],['٤','أربعة'],['٥','خمسة'],['٦','ستة'],['٧','سبعة'],['٨','تمانية'],['٩','تسعة'],['١٠','عشرة']];
 N.forEach((n,i)=>{let e=document.createElement('div');e.className='num';e.style.background=C[i%8];e.textContent=n[0];e.onclick=()=>{document.getElementById('numWord').textContent=n[1];speak(n[1])};document.getElementById('numbers').appendChild(e)});
-[['#e53935','أحمر'],['#1e88e5','أزرق'],['#43a047','أخضر'],['#fdd835','أصفر'],['#fb8c00','برتقالي'],['#8e24aa','بنفسجي'],['#ec407a','وردي'],['#795548','بني'],['#000','أسود'],['#eee','أبيض']].forEach(c=>{let e=document.createElement('span');e.style.display='inline-block';e.innerHTML='<div class="dot" style="background:'+c[0]+'"></div><b>'+c[1]+'</b>';e.onclick=()=>speak(c[1]);document.getElementById('colors').appendChild(e)});
-function fill(id,a){a.forEach(it=>{let e=document.createElement('div');e.className='item';e.innerHTML=it[0]+'<div>'+it[1]+'</div>';e.onclick=()=>speak(it[1]);document.getElementById(id).appendChild(e)})}
-fill('animals',[['🦁','أسد'],['🐪','جمل'],['🐴','حصان'],['🦒','زرافة'],['🐰','أرنب'],['🐟','سمكة'],['🦋','فراشة'],['🐦','طير'],['🐘','فيل'],['🐒','قرد']]);
-fill('fruits',[['🍎','تفاح'],['🍌','موز'],['🍇','عنب'],['🍊','برتقال'],['🍉','بطيخ'],['🍋','ليمون'],['🍓','فراولة'],['🍐','كمثرى'],['🍑','خوخ'],['🥭','مانجو']]);
-</script></body></html>
+[['#e53935','أحمر'],['#1e88e5','أزرق'],['#43a047','أخضر'],['#fdd835','أصفر
