@@ -28,7 +28,7 @@ body{
   align-items:center;
   justify-content:space-between;
   padding:2px 6px;
-  margin-bottom:4px;
+  margin-bottom:6px;
 }
 h2{color:#e65100;font-size:20px;margin:0;text-shadow:1px 1px 0 #fff}
 .scoreBox{
@@ -43,40 +43,6 @@ h2{color:#e65100;font-size:20px;margin:0;text-shadow:1px 1px 0 #fff}
   transition:transform .2s;
 }
 .scoreBox.pop{animation:pop .35s ease}
-.voiceBar{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:4px;
-  background:rgba(255,255,255,.92);
-  padding:5px 6px;
-  border-radius:12px;
-  margin-bottom:4px;
-  box-shadow:0 2px 6px rgba(0,0,0,.07);
-}
-.voiceBar select{
-  flex:1;
-  min-width:78px;
-  padding:5px 6px;
-  border-radius:8px;
-  border:1px solid #90a4ae;
-  font-size:13px;
-  font-weight:bold;
-  color:#37474f;
-  background:#fff;
-}
-#voiceSelect{flex:1.6;min-width:120px}
-.testVoiceBtn{
-  background:#0288d1;
-  color:#fff;
-  border:0;
-  padding:5px 10px;
-  font-size:13px;
-  border-radius:8px;
-  margin:0;
-  box-shadow:0 2px 0 rgba(0,0,0,.18);
-  white-space:nowrap;
-}
 .tabs{
   display:flex;
   gap:4px;
@@ -130,7 +96,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
 }
 .picRow{display:flex;align-items:center;justify-content:center;gap:14px}
 #pic{
-  font-size:56px;
+  font-size:58px;
   line-height:1.1;
   cursor:pointer;
   transition:transform .2s;
@@ -141,7 +107,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
   font-size:26px;
   font-weight:bold;
   letter-spacing:6px;
-  min-height:32px;
+  min-height:34px;
   color:#8e24aa;
 }
 #msg{font-size:17px;font-weight:bold;min-height:22px;margin:2px 0}
@@ -149,8 +115,8 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
   display:inline-block;
   color:#fff;
   width:15%;
-  height:39px;
-  line-height:39px;
+  height:40px;
+  line-height:40px;
   font-size:22px;
   margin:3px 1%;
   border-radius:12px;
@@ -193,7 +159,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
 }
 .dotBorder{border:3px solid #90a4ae}
 p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
-.scroll{height:calc(100dvh - 140px);overflow-y:auto;padding-bottom:16px}
+.scroll{height:calc(100dvh - 102px);overflow-y:auto;padding-bottom:16px}
 @keyframes pop{
   0%{transform:scale(1)}
   50%{transform:scale(1.25)}
@@ -225,23 +191,6 @@ p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
 <div class="header">
   <h2>🌟 العربية من الصفر</h2>
   <div class="scoreBox" id="scoreBox">⭐ <span id="score">0</span></div>
-</div>
-
-<div class="voiceBar">
-  <select id="voiceSelect" onchange="saveVoice()" aria-label="اختيار الصوت">
-    <option value="">جاري تحميل الأصوات...</option>
-  </select>
-  <select id="rateSelect" onchange="saveVoicePrefs()" aria-label="السرعة">
-    <option value="0.65">بطيء</option>
-    <option value="0.78" selected>عادي</option>
-    <option value="0.98">أسرع</option>
-  </select>
-  <select id="pitchSelect" onchange="saveVoicePrefs()" aria-label="النبرة">
-    <option value="0.85">أعمق</option>
-    <option value="1.05" selected>طبيعي</option>
-    <option value="1.25">أحدّ</option>
-  </select>
-  <button class="testVoiceBtn" onclick="testVoice()">تجربة 🔊</button>
 </div>
 
 <div class="tabs">
@@ -357,88 +306,139 @@ function launchConfetti(){
   }
 }
 
-// قائمة اختيار الصوت اليدوي + السرعة + النبرة مع الحفظ
-let allVoices = [];
-let selectedVoiceURI = localStorage.getItem('ar_voice_uri') || '';
-let voiceRate = parseFloat(localStorage.getItem('ar_voice_rate') || '0.78');
-let voicePitch = parseFloat(localStorage.getItem('ar_voice_pitch') || '1.05');
+// نظام الملفات الصوتية الجاهزة (audio/*.mp3) + احتياطي TTS
+let currentAudio = null;
 
-function applyVoicePrefsToUI(){
-  const r = document.getElementById('rateSelect');
-  const p = document.getElementById('pitchSelect');
-  if(r) r.value = String(voiceRate);
-  if(p) p.value = String(voicePitch);
-}
+const AUDIO_MAP = {
+  'ألف': 'audio/letters/alef.mp3',
+  'باء': 'audio/letters/baa.mp3',
+  'تاء': 'audio/letters/taa.mp3',
+  'ثاء': 'audio/letters/thaa.mp3',
+  'جيم': 'audio/letters/jeem.mp3',
+  'حاء': 'audio/letters/haa.mp3',
+  'خاء': 'audio/letters/khaa.mp3',
+  'دال': 'audio/letters/dal.mp3',
+  'ذال': 'audio/letters/dhal.mp3',
+  'راء': 'audio/letters/raa.mp3',
+  'زاي': 'audio/letters/zay.mp3',
+  'سين': 'audio/letters/seen.mp3',
+  'شين': 'audio/letters/sheen.mp3',
+  'صاد': 'audio/letters/sad.mp3',
+  'ضاد': 'audio/letters/dad.mp3',
+  'طاء': 'audio/letters/tah.mp3',
+  'ظاء': 'audio/letters/zah.mp3',
+  'عين': 'audio/letters/ain.mp3',
+  'غين': 'audio/letters/ghain.mp3',
+  'فاء': 'audio/letters/faa.mp3',
+  'قاف': 'audio/letters/qaf.mp3',
+  'كاف': 'audio/letters/kaf.mp3',
+  'لام': 'audio/letters/lam.mp3',
+  'ميم': 'audio/letters/meem.mp3',
+  'نون': 'audio/letters/noon.mp3',
+  'هاء': 'audio/letters/haa2.mp3',
+  'واو': 'audio/letters/waw.mp3',
+  'ياء': 'audio/letters/yaa.mp3',
+  'تاء مربوطة': 'audio/letters/taa_marbuta.mp3',
 
-function populateVoices(){
-  const voices = speechSynthesis.getVoices() || [];
-  if(!voices.length) return;
-  allVoices = voices;
-  const sel = document.getElementById('voiceSelect');
-  sel.innerHTML = '';
+  'واحد': 'audio/numbers/1.mp3',
+  'اتنين': 'audio/numbers/2.mp3',
+  'تلاتة': 'audio/numbers/3.mp3',
+  'أربعة': 'audio/numbers/4.mp3',
+  'خمسة': 'audio/numbers/5.mp3',
+  'ستة': 'audio/numbers/6.mp3',
+  'سبعة': 'audio/numbers/7.mp3',
+  'تمانية': 'audio/numbers/8.mp3',
+  'تسعة': 'audio/numbers/9.mp3',
+  'عشرة': 'audio/numbers/10.mp3',
 
-  const arabicVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
-  const list = arabicVoices.length ? arabicVoices : voices;
+  'أحمر': 'audio/colors/red.mp3',
+  'أزرق': 'audio/colors/blue.mp3',
+  'أخضر': 'audio/colors/green.mp3',
+  'أصفر': 'audio/colors/yellow.mp3',
+  'برتقالي': 'audio/colors/orange.mp3',
+  'بنفسجي': 'audio/colors/purple.mp3',
+  'وردي': 'audio/colors/pink.mp3',
+  'بني': 'audio/colors/brown.mp3',
+  'أسود': 'audio/colors/black.mp3',
+  'أبيض': 'audio/colors/white.mp3',
 
-  list.forEach(v => {
-    const opt = document.createElement('option');
-    opt.value = v.voiceURI;
-    opt.textContent = `${v.name} (${v.lang})`;
-    sel.appendChild(opt);
-  });
+  'فراشة': 'audio/words/farasha.mp3',
+  'تفاح': 'audio/words/toffah.mp3',
+  'جمل': 'audio/words/gamal.mp3',
+  'شمس': 'audio/words/shams.mp3',
+  'قمر': 'audio/words/qamar.mp3',
+  'سمكة': 'audio/words/samaka.mp3',
+  'وردة': 'audio/words/warda.mp3',
+  'موز': 'audio/words/mawz.mp3',
+  'عنب': 'audio/words/enab.mp3',
+  'بيت': 'audio/words/bayt.mp3',
+  'طير': 'audio/words/tayr.mp3',
+  'حصان': 'audio/words/hosan.mp3',
+  'زرافة': 'audio/words/zarafa.mp3',
+  'سيارة': 'audio/words/sayara.mp3',
+  'طيارة': 'audio/words/tayara.mp3',
+  'شجرة': 'audio/words/shagara.mp3',
+  'برتقال': 'audio/words/bortoqan.mp3',
+  'بطيخ': 'audio/words/batikh.mp3',
+  'أرنب': 'audio/words/arnab.mp3',
+  'نجمة': 'audio/words/nagma.mp3',
+  'أسد': 'audio/words/asad.mp3',
+  'فيل': 'audio/words/fil.mp3',
+  'قرد': 'audio/words/qird.mp3',
+  'ليمون': 'audio/words/lamon.mp3',
+  'فراولة': 'audio/words/farawla.mp3',
+  'كمثرى': 'audio/words/komethra.mp3',
+  'خوخ': 'audio/words/khokh.mp3',
+  'مانجو': 'audio/words/mango.mp3',
+  'جزر': 'audio/words/gazar.mp3',
+  'طماطم': 'audio/words/tamatem.mp3',
+  'خيار': 'audio/words/khiar.mp3',
+  'بطاطس': 'audio/words/batates.mp3',
+  'بصل': 'audio/words/basal.mp3',
+  'توم': 'audio/words/tom.mp3',
+  'بروكلي': 'audio/words/brokoli.mp3',
+  'بتنجان': 'audio/words/betengan.mp3',
+  'ذرة': 'audio/words/dhora.mp3',
+  'فلفل': 'audio/words/felfel.mp3',
+  'أتوبيس': 'audio/words/otobis.mp3',
+  'قطر': 'audio/words/qatr.mp3',
+  'سفينة': 'audio/words/safina.mp3',
+  'عجلة': 'audio/words/agala.mp3',
+  'موتوسيكل': 'audio/words/motorcycle.mp3',
+  'هليكوبتر': 'audio/words/helicopter.mp3',
+  'إسعاف': 'audio/words/esaaf.mp3',
+  'مطافي': 'audio/words/matafi.mp3'
+};
 
-  if(selectedVoiceURI && list.some(v => v.voiceURI === selectedVoiceURI)){
-    sel.value = selectedVoiceURI;
-  } else {
-    const best =
-      list.find(v => v.lang === 'ar-EG' && /natural|google|microsoft/i.test(v.name)) ||
-      list.find(v => v.lang === 'ar-EG') ||
-      list[0];
-    if(best){
-      sel.value = best.voiceURI;
-      selectedVoiceURI = best.voiceURI;
-    }
-  }
-}
-
-function saveVoice(){
-  selectedVoiceURI = document.getElementById('voiceSelect').value;
-  localStorage.setItem('ar_voice_uri', selectedVoiceURI);
-  testVoice();
-}
-
-function saveVoicePrefs(){
-  voiceRate = parseFloat(document.getElementById('rateSelect').value);
-  voicePitch = parseFloat(document.getElementById('pitchSelect').value);
-  localStorage.setItem('ar_voice_rate', String(voiceRate));
-  localStorage.setItem('ar_voice_pitch', String(voicePitch));
-  testVoice();
-}
-
-function getChosenVoice(){
-  if(!allVoices.length) allVoices = speechSynthesis.getVoices() || [];
-  return allVoices.find(v => v.voiceURI === selectedVoiceURI) || null;
-}
-
-function testVoice(){
-  speak('أهلاً بك في العربية من الصفر');
-}
-
-speechSynthesis.onvoiceschanged = populateVoices;
-populateVoices();
-applyVoicePrefsToUI();
-setTimeout(populateVoices, 500);
-
-function speak(t){
+function speakTTS(t){
   speechSynthesis.cancel();
-  const chosen = getChosenVoice();
   const u = new SpeechSynthesisUtterance(t);
-  u.lang = chosen ? chosen.lang : 'ar-EG';
-  if(chosen) u.voice = chosen;
-  u.rate = voiceRate;
-  u.pitch = voicePitch;
+  u.lang = 'ar-EG';
+  u.rate = 0.78;
+  u.pitch = 1.05;
   u.volume = 1;
   speechSynthesis.speak(u);
+}
+
+function speak(t){
+  if(!t) return;
+  const path = AUDIO_MAP[t];
+
+  if(currentAudio){
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+
+  if(!path){
+    speakTTS(t);
+    return;
+  }
+
+  const audio = new Audio(path);
+  currentAudio = audio;
+  audio.play().catch(() => {
+    speakTTS(t);
+  });
 }
 
 function bouncePic(){
@@ -488,14 +488,18 @@ function togglePlay(){
   document.getElementById('msg').style.color = '#4a148c';
   document.getElementById('msg').textContent = play ? 'اختار حروف: ' + cur : '';
   showBuilt();
-  if(play){ speak('اختار حروف ' + cur); }
+  if(play){ speakTTS('اختار حروف ' + cur); }
 }
 
 function pickLetter(d){
   if(!play){
     const s = H ? d[0]+H : d[1];
     document.getElementById('word').textContent = s;
-    speak(s);
+    if(H){
+      speakTTS(s);
+    } else {
+      speak(d[1]);
+    }
     return;
   }
   const target = cur[built.length];
@@ -513,7 +517,7 @@ function pickLetter(d){
       launchConfetti();
       bouncePic();
       document.getElementById('msg').textContent = '🎉 برافو! +5 نجوم';
-      setTimeout(()=>speak('برافو ' + cur), 600);
+      setTimeout(()=>speakTTS('برافو ' + cur), 600);
       setTimeout(()=>{ built=''; newPic(); showBuilt(); }, 2400);
     }
   } else {
