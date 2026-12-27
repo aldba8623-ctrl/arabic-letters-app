@@ -45,17 +45,18 @@ h2{color:#e65100;font-size:20px;margin:0;text-shadow:1px 1px 0 #fff}
 .scoreBox.pop{animation:pop .35s ease}
 .voiceBar{
   display:flex;
+  flex-wrap:wrap;
   align-items:center;
   gap:4px;
   background:rgba(255,255,255,.92);
-  padding:4px 6px;
+  padding:5px 6px;
   border-radius:12px;
   margin-bottom:4px;
   box-shadow:0 2px 6px rgba(0,0,0,.07);
 }
 .voiceBar select{
   flex:1;
-  min-width:0;
+  min-width:78px;
   padding:5px 6px;
   border-radius:8px;
   border:1px solid #90a4ae;
@@ -64,11 +65,12 @@ h2{color:#e65100;font-size:20px;margin:0;text-shadow:1px 1px 0 #fff}
   color:#37474f;
   background:#fff;
 }
+#voiceSelect{flex:1.6;min-width:120px}
 .testVoiceBtn{
   background:#0288d1;
   color:#fff;
   border:0;
-  padding:5px 9px;
+  padding:5px 10px;
   font-size:13px;
   border-radius:8px;
   margin:0;
@@ -128,7 +130,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
 }
 .picRow{display:flex;align-items:center;justify-content:center;gap:14px}
 #pic{
-  font-size:58px;
+  font-size:56px;
   line-height:1.1;
   cursor:pointer;
   transition:transform .2s;
@@ -139,7 +141,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
   font-size:26px;
   font-weight:bold;
   letter-spacing:6px;
-  min-height:34px;
+  min-height:32px;
   color:#8e24aa;
 }
 #msg{font-size:17px;font-weight:bold;min-height:22px;margin:2px 0}
@@ -147,8 +149,8 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
   display:inline-block;
   color:#fff;
   width:15%;
-  height:40px;
-  line-height:40px;
+  height:39px;
+  line-height:39px;
   font-size:22px;
   margin:3px 1%;
   border-radius:12px;
@@ -191,7 +193,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
 }
 .dotBorder{border:3px solid #90a4ae}
 p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
-.scroll{height:calc(100dvh - 134px);overflow-y:auto;padding-bottom:16px}
+.scroll{height:calc(100dvh - 140px);overflow-y:auto;padding-bottom:16px}
 @keyframes pop{
   0%{transform:scale(1)}
   50%{transform:scale(1.25)}
@@ -228,6 +230,16 @@ p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
 <div class="voiceBar">
   <select id="voiceSelect" onchange="saveVoice()" aria-label="اختيار الصوت">
     <option value="">جاري تحميل الأصوات...</option>
+  </select>
+  <select id="rateSelect" onchange="saveVoicePrefs()" aria-label="السرعة">
+    <option value="0.65">بطيء</option>
+    <option value="0.78" selected>عادي</option>
+    <option value="0.98">أسرع</option>
+  </select>
+  <select id="pitchSelect" onchange="saveVoicePrefs()" aria-label="النبرة">
+    <option value="0.85">أعمق</option>
+    <option value="1.05" selected>طبيعي</option>
+    <option value="1.25">أحدّ</option>
   </select>
   <button class="testVoiceBtn" onclick="testVoice()">تجربة 🔊</button>
 </div>
@@ -345,9 +357,18 @@ function launchConfetti(){
   }
 }
 
-// قائمة اختيار الصوت اليدوي مع الحفظ
+// قائمة اختيار الصوت اليدوي + السرعة + النبرة مع الحفظ
 let allVoices = [];
 let selectedVoiceURI = localStorage.getItem('ar_voice_uri') || '';
+let voiceRate = parseFloat(localStorage.getItem('ar_voice_rate') || '0.78');
+let voicePitch = parseFloat(localStorage.getItem('ar_voice_pitch') || '1.05');
+
+function applyVoicePrefsToUI(){
+  const r = document.getElementById('rateSelect');
+  const p = document.getElementById('pitchSelect');
+  if(r) r.value = String(voiceRate);
+  if(p) p.value = String(voicePitch);
+}
 
 function populateVoices(){
   const voices = speechSynthesis.getVoices() || [];
@@ -386,6 +407,14 @@ function saveVoice(){
   testVoice();
 }
 
+function saveVoicePrefs(){
+  voiceRate = parseFloat(document.getElementById('rateSelect').value);
+  voicePitch = parseFloat(document.getElementById('pitchSelect').value);
+  localStorage.setItem('ar_voice_rate', String(voiceRate));
+  localStorage.setItem('ar_voice_pitch', String(voicePitch));
+  testVoice();
+}
+
 function getChosenVoice(){
   if(!allVoices.length) allVoices = speechSynthesis.getVoices() || [];
   return allVoices.find(v => v.voiceURI === selectedVoiceURI) || null;
@@ -397,6 +426,7 @@ function testVoice(){
 
 speechSynthesis.onvoiceschanged = populateVoices;
 populateVoices();
+applyVoicePrefsToUI();
 setTimeout(populateVoices, 500);
 
 function speak(t){
@@ -405,8 +435,8 @@ function speak(t){
   const u = new SpeechSynthesisUtterance(t);
   u.lang = chosen ? chosen.lang : 'ar-EG';
   if(chosen) u.voice = chosen;
-  u.rate = 0.78;
-  u.pitch = 1.05;
+  u.rate = voiceRate;
+  u.pitch = voicePitch;
   u.volume = 1;
   speechSynthesis.speak(u);
 }
