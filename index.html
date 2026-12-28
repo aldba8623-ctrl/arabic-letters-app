@@ -101,19 +101,21 @@ h2{color:#e65100;font-size:20px;margin:0;text-shadow:1px 1px 0 #fff}
   transition:transform .12s;
   cursor:pointer;
 }
-button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
-  transform:scale(.9);
+button:active,.letter:active,.num:active,.item:active,.dotWrap:active,.quizOpt:active{
+  transform:scale(.92);
 }
 .haraka{background:#ff9800;font-size:14px;padding:6px 10px}
 .haraka.active{background:#d84315;outline:2px solid #fff}
 .btnGreen{background:#0a7a42}
+.btnBlue{background:#1976d2}
+.btnRed{background:#d32f2f}
 .playBtn{background:#8e24aa}
 .playBtn.active{background:#4a148c;outline:3px solid #ffd54f}
 .card{
   background:rgba(255,255,255,.95);
   border-radius:18px;
-  padding:8px 6px;
-  margin:5px 0;
+  padding:10px 8px;
+  margin:6px 0;
   box-shadow:0 4px 12px rgba(0,0,0,.08);
 }
 .picRow{display:flex;align-items:center;justify-content:center;gap:14px}
@@ -132,7 +134,7 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
   min-height:34px;
   color:#8e24aa;
 }
-#msg{font-size:17px;font-weight:bold;min-height:22px;margin:2px 0}
+#msg,#quizMsg{font-size:18px;font-weight:bold;min-height:24px;margin:4px 0}
 .letter,.num{
   display:inline-block;
   color:#fff;
@@ -181,7 +183,101 @@ button:active,.letter:active,.num:active,.item:active,.dotWrap:active{
 }
 .dotBorder{border:3px solid #90a4ae}
 p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
-.scroll{height:calc(100dvh - 102px);overflow-y:auto;padding-bottom:16px}
+.scroll{height:calc(100dvh - 102px);overflow-y:auto;padding-bottom:20px}
+
+/* التحدي الصوتي */
+.quizCats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-bottom:8px}
+.quizCat{background:#78909c;font-size:13px;padding:6px 10px}
+.quizCat.active{background:#8e24aa;outline:2px solid #ffd54f}
+.listenBig{
+  background:#ff9800;
+  font-size:20px;
+  padding:12px 24px;
+  border-radius:16px;
+  margin:8px 0;
+  box-shadow:0 4px 0 #e65100;
+}
+.quizGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:10px;
+}
+.quizOpt{
+  background:#fff;
+  color:#37474f;
+  border:3px solid #b0bec5;
+  border-radius:18px;
+  padding:14px 8px;
+  font-size:22px;
+  font-weight:bold;
+  box-shadow:0 4px 8px rgba(0,0,0,.08);
+  cursor:pointer;
+  transition:transform .12s,border-color .2s,background .2s;
+  min-height:92px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+.quizOpt .qEmoji{font-size:42px;line-height:1}
+.quizOpt .qColor{width:46px;height:46px;border-radius:50%;border:2px solid #90a4ae}
+.quizOpt.correct{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
+.quizOpt.wrong{background:#ffebee;border-color:#c62828;color:#b71c1c}
+.streakBadge{
+  display:inline-block;
+  background:#fff3e0;
+  border:2px solid #ffb300;
+  color:#e65100;
+  padding:4px 12px;
+  border-radius:20px;
+  font-size:15px;
+  font-weight:bold;
+  margin-bottom:6px;
+}
+
+/* الإحصائيات */
+.statsGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:8px 0;
+}
+.statBox{
+  background:#f5f9ff;
+  border:2px solid #e1f5fe;
+  border-radius:16px;
+  padding:12px 6px;
+}
+.statNum{font-size:28px;font-weight:bold;color:#e65100;line-height:1.1}
+.statLabel{font-size:14px;color:#546e7a;font-weight:bold;margin-top:4px}
+.progWrap{
+  text-align:right;
+  margin:10px 4px;
+}
+.progLabel{
+  display:flex;
+  justify-content:space-between;
+  font-size:15px;
+  font-weight:bold;
+  color:#37474f;
+  margin-bottom:4px;
+}
+.progBar{
+  width:100%;
+  height:14px;
+  background:#eceff1;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progFill{
+  height:100%;
+  background:linear-gradient(90deg,#43a047,#66bb6a);
+  width:0%;
+  transition:width .4s ease;
+}
+
 @keyframes pop{
   0%{transform:scale(1)}
   50%{transform:scale(1.25)}
@@ -226,6 +322,8 @@ p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
   <button class="tab" onclick="showTab('t5',this)">الفواكه</button>
   <button class="tab" onclick="showTab('t6',this)">الخضروات</button>
   <button class="tab" onclick="showTab('t7',this)">المواصلات</button>
+  <button class="tab" onclick="showTab('t8',this);initQuizTab()">🎧 تحدي</button>
+  <button class="tab" onclick="showTab('t9',this);renderStats()">📊 إحصائيات</button>
 </div>
 
 <div id="t1" class="scroll">
@@ -269,10 +367,106 @@ p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
   <div class="card"><p>دوس على وسيلة المواصلات</p><div id="transport"></div></div>
 </div>
 
+<!-- تبويب التحدي الصوتي -->
+<div id="t8" style="display:none" class="scroll">
+  <div class="card">
+    <div class="streakBadge">🔥 سلسلة الصح: <span id="quizStreak">0</span></div>
+    <div class="quizCats">
+      <button class="quizCat active" onclick="setQuizCat('all',this)">الكل</button>
+      <button class="quizCat" onclick="setQuizCat('letters',this)">حروف</button>
+      <button class="quizCat" onclick="setQuizCat('numbers',this)">أرقام</button>
+      <button class="quizCat" onclick="setQuizCat('colors',this)">ألوان</button>
+      <button class="quizCat" onclick="setQuizCat('words',this)">كلمات</button>
+    </div>
+    <p>اسمع الصوت واختار الإجابة الصح:</p>
+    <button class="listenBig" onclick="replayQuizAudio()">🔊 اسمع تاني</button>
+    <div id="quizMsg"></div>
+    <div class="quizGrid" id="quizOptions"></div>
+    <div style="margin-top:10px">
+      <button class="btnGreen" onclick="nextQuizQuestion()">سؤال جديد ⬅️</button>
+    </div>
+  </div>
+</div>
+
+<!-- تبويب الإحصائيات -->
+<div id="t9" style="display:none" class="scroll">
+  <div class="card">
+    <p style="font-size:19px;color:#e65100">📊 لوحة تقدمك</p>
+    <div class="statsGrid">
+      <div class="statBox">
+        <div class="statNum" id="stScore">0</div>
+        <div class="statLabel">⭐ النجوم</div>
+      </div>
+      <div class="statBox">
+        <div class="statNum" id="stAccuracy">0%</div>
+        <div class="statLabel">🎯 نسبة الدقة</div>
+      </div>
+      <div class="statBox">
+        <div class="statNum" id="stCorrect">0</div>
+        <div class="statLabel">✅ إجابات صح</div>
+      </div>
+      <div class="statBox">
+        <div class="statNum" id="stBestStreak">0</div>
+        <div class="statLabel">🔥 أطول سلسلة</div>
+      </div>
+    </div>
+
+    <div class="progWrap">
+      <div class="progLabel"><span>الحروف التي تعلمتها</span><span id="stLettersTxt">0 / 28</span></div>
+      <div class="progBar"><div class="progFill" id="stLettersBar"></div></div>
+    </div>
+    <div class="progWrap">
+      <div class="progLabel"><span>الكلمات والأرقام والألوان</span><span id="stWordsTxt">0 / 0</span></div>
+      <div class="progBar"><div class="progFill" id="stWordsBar" style="background:linear-gradient(90deg,#1e88e5,#42a5f5)"></div></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <button class="btnRed" onclick="resetStats()">🔄 تصفير الإحصائيات</button>
+    </div>
+  </div>
+</div>
+
 <script>
-// حفظ النقاط
+// حفظ النقاط والإحصائيات
 let score = parseInt(localStorage.getItem('ar_score') || '0', 10);
 document.getElementById('score').textContent = score;
+
+const DEFAULT_STATS = {
+  correct: 0,
+  wrong: 0,
+  streak: 0,
+  bestStreak: 0,
+  seenLetters: [],
+  seenItems: []
+};
+let stats = Object.assign({}, DEFAULT_STATS, JSON.parse(localStorage.getItem('ar_stats') || '{}'));
+if(!Array.isArray(stats.seenLetters)) stats.seenLetters = [];
+if(!Array.isArray(stats.seenItems)) stats.seenItems = [];
+
+function saveStats(){
+  localStorage.setItem('ar_stats', JSON.stringify(stats));
+}
+function trackSeen(key, isLetter=false){
+  if(!key) return;
+  const arr = isLetter ? stats.seenLetters : stats.seenItems;
+  if(!arr.includes(key)){
+    arr.push(key);
+    saveStats();
+  }
+}
+function recordAnswer(isCorrect){
+  if(isCorrect){
+    stats.correct++;
+    stats.streak++;
+    if(stats.streak > stats.bestStreak) stats.bestStreak = stats.streak;
+  } else {
+    stats.wrong++;
+    stats.streak = 0;
+  }
+  saveStats();
+  const sEl = document.getElementById('quizStreak');
+  if(sEl) sEl.textContent = stats.streak;
+}
 
 function addScore(pts){
   score += pts;
@@ -336,117 +530,52 @@ function sfxWin(){
 // كونفيتي احتفالي
 function launchConfetti(){
   const cols = ['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#ec407a'];
-  for(let i=0;i<28;i++){
+  for(let i=0;i<24;i++){
     const c = document.createElement('div');
     c.className = 'confetti';
     c.style.left = Math.random()*100 + 'vw';
     c.style.background = cols[i % cols.length];
-    c.style.animationDuration = (1.2 + Math.random()*0.9) + 's';
+    c.style.animationDuration = (1.2 + Math.random()*0.8) + 's';
     document.body.appendChild(c);
-    setTimeout(()=>c.remove(), 2200);
+    setTimeout(()=>c.remove(), 2100);
   }
 }
 
 // نظام الملفات الصوتية الجاهزة (audio/*.mp3) + احتياطي TTS
 const AUDIO_MAP = {
-  'ألف': 'audio/letters/alef.mp3',
-  'باء': 'audio/letters/baa.mp3',
-  'تاء': 'audio/letters/taa.mp3',
-  'ثاء': 'audio/letters/thaa.mp3',
-  'جيم': 'audio/letters/jeem.mp3',
-  'حاء': 'audio/letters/haa.mp3',
-  'خاء': 'audio/letters/khaa.mp3',
-  'دال': 'audio/letters/dal.mp3',
-  'ذال': 'audio/letters/dhal.mp3',
-  'راء': 'audio/letters/raa.mp3',
-  'زاي': 'audio/letters/zay.mp3',
-  'سين': 'audio/letters/seen.mp3',
-  'شين': 'audio/letters/sheen.mp3',
-  'صاد': 'audio/letters/sad.mp3',
-  'ضاد': 'audio/letters/dad.mp3',
-  'طاء': 'audio/letters/tah.mp3',
-  'ظاء': 'audio/letters/zah.mp3',
-  'عين': 'audio/letters/ain.mp3',
-  'غين': 'audio/letters/ghain.mp3',
-  'فاء': 'audio/letters/faa.mp3',
-  'قاف': 'audio/letters/qaf.mp3',
-  'كاف': 'audio/letters/kaf.mp3',
-  'لام': 'audio/letters/lam.mp3',
-  'ميم': 'audio/letters/meem.mp3',
-  'نون': 'audio/letters/noon.mp3',
-  'هاء': 'audio/letters/haa2.mp3',
-  'واو': 'audio/letters/waw.mp3',
-  'ياء': 'audio/letters/yaa.mp3',
-  'تاء مربوطة': 'audio/letters/taa_marbuta.mp3',
-
-  'واحد': 'audio/numbers/1.mp3',
-  'اتنين': 'audio/numbers/2.mp3',
-  'تلاتة': 'audio/numbers/3.mp3',
-  'أربعة': 'audio/numbers/4.mp3',
-  'خمسة': 'audio/numbers/5.mp3',
-  'ستة': 'audio/numbers/6.mp3',
-  'سبعة': 'audio/numbers/7.mp3',
-  'تمانية': 'audio/numbers/8.mp3',
-  'تسعة': 'audio/numbers/9.mp3',
-  'عشرة': 'audio/numbers/10.mp3',
-
-  'أحمر': 'audio/colors/red.mp3',
-  'أزرق': 'audio/colors/blue.mp3',
-  'أخضر': 'audio/colors/green.mp3',
-  'أصفر': 'audio/colors/yellow.mp3',
-  'برتقالي': 'audio/colors/orange.mp3',
-  'بنفسجي': 'audio/colors/purple.mp3',
-  'وردي': 'audio/colors/pink.mp3',
-  'بني': 'audio/colors/brown.mp3',
-  'أسود': 'audio/colors/black.mp3',
-  'أبيض': 'audio/colors/white.mp3',
-
-  'فراشة': 'audio/words/farasha.mp3',
-  'تفاح': 'audio/words/toffah.mp3',
-  'جمل': 'audio/words/gamal.mp3',
-  'شمس': 'audio/words/shams.mp3',
-  'قمر': 'audio/words/qamar.mp3',
-  'سمكة': 'audio/words/samaka.mp3',
-  'وردة': 'audio/words/warda.mp3',
-  'موز': 'audio/words/mawz.mp3',
-  'عنب': 'audio/words/enab.mp3',
-  'بيت': 'audio/words/bayt.mp3',
-  'طير': 'audio/words/tayr.mp3',
-  'حصان': 'audio/words/hosan.mp3',
-  'زرافة': 'audio/words/zarafa.mp3',
-  'سيارة': 'audio/words/sayara.mp3',
-  'طيارة': 'audio/words/tayara.mp3',
-  'شجرة': 'audio/words/shagara.mp3',
-  'برتقال': 'audio/words/bortoqan.mp3',
-  'بطيخ': 'audio/words/batikh.mp3',
-  'أرنب': 'audio/words/arnab.mp3',
-  'نجمة': 'audio/words/nagma.mp3',
-  'أسد': 'audio/words/asad.mp3',
-  'فيل': 'audio/words/fil.mp3',
-  'قرد': 'audio/words/qird.mp3',
-  'ليمون': 'audio/words/lamon.mp3',
-  'فراولة': 'audio/words/farawla.mp3',
-  'كمثرى': 'audio/words/komethra.mp3',
-  'خوخ': 'audio/words/khokh.mp3',
-  'مانجو': 'audio/words/mango.mp3',
-  'جزر': 'audio/words/gazar.mp3',
-  'طماطم': 'audio/words/tamatem.mp3',
-  'خيار': 'audio/words/khiar.mp3',
-  'بطاطس': 'audio/words/batates.mp3',
-  'بصل': 'audio/words/basal.mp3',
-  'توم': 'audio/words/tom.mp3',
-  'بروكلي': 'audio/words/brokoli.mp3',
-  'بتنجان': 'audio/words/betengan.mp3',
-  'ذرة': 'audio/words/dhora.mp3',
-  'فلفل': 'audio/words/felfel.mp3',
-  'أتوبيس': 'audio/words/otobis.mp3',
-  'قطر': 'audio/words/qatr.mp3',
-  'سفينة': 'audio/words/safina.mp3',
-  'عجلة': 'audio/words/agala.mp3',
-  'موتوسيكل': 'audio/words/motorcycle.mp3',
-  'هليكوبتر': 'audio/words/helicopter.mp3',
-  'إسعاف': 'audio/words/esaaf.mp3',
-  'مطافي': 'audio/words/matafi.mp3'
+  'ألف': 'audio/letters/alef.mp3', 'باء': 'audio/letters/baa.mp3', 'تاء': 'audio/letters/taa.mp3',
+  'ثاء': 'audio/letters/thaa.mp3', 'جيم': 'audio/letters/jeem.mp3', 'حاء': 'audio/letters/haa.mp3',
+  'خاء': 'audio/letters/khaa.mp3', 'دال': 'audio/letters/dal.mp3', 'ذال': 'audio/letters/dhal.mp3',
+  'راء': 'audio/letters/raa.mp3', 'زاي': 'audio/letters/zay.mp3', 'سين': 'audio/letters/seen.mp3',
+  'شين': 'audio/letters/sheen.mp3', 'صاد': 'audio/letters/sad.mp3', 'ضاد': 'audio/letters/dad.mp3',
+  'طاء': 'audio/letters/tah.mp3', 'ظاء': 'audio/letters/zah.mp3', 'عين': 'audio/letters/ain.mp3',
+  'غين': 'audio/letters/ghain.mp3', 'فاء': 'audio/letters/faa.mp3', 'قاف': 'audio/letters/qaf.mp3',
+  'كاف': 'audio/letters/kaf.mp3', 'لام': 'audio/letters/lam.mp3', 'ميم': 'audio/letters/meem.mp3',
+  'نون': 'audio/letters/noon.mp3', 'هاء': 'audio/letters/haa2.mp3', 'واو': 'audio/letters/waw.mp3',
+  'ياء': 'audio/letters/yaa.mp3', 'تاء مربوطة': 'audio/letters/taa_marbuta.mp3',
+  'واحد': 'audio/numbers/1.mp3', 'اتنين': 'audio/numbers/2.mp3', 'تلاتة': 'audio/numbers/3.mp3',
+  'أربعة': 'audio/numbers/4.mp3', 'خمسة': 'audio/numbers/5.mp3', 'ستة': 'audio/numbers/6.mp3',
+  'سبعة': 'audio/numbers/7.mp3', 'تمانية': 'audio/numbers/8.mp3', 'تسعة': 'audio/numbers/9.mp3',
+  'عشرة': 'audio/numbers/10.mp3', 'أحمر': 'audio/colors/red.mp3', 'أزرق': 'audio/colors/blue.mp3',
+  'أخضر': 'audio/colors/green.mp3', 'أصفر': 'audio/colors/yellow.mp3', 'برتقالي': 'audio/colors/orange.mp3',
+  'بنفسجي': 'audio/colors/purple.mp3', 'وردي': 'audio/colors/pink.mp3', 'بني': 'audio/colors/brown.mp3',
+  'أسود': 'audio/colors/black.mp3', 'أبيض': 'audio/colors/white.mp3',
+  'فراشة': 'audio/words/farasha.mp3', 'تفاح': 'audio/words/toffah.mp3', 'جمل': 'audio/words/gamal.mp3',
+  'شمس': 'audio/words/shams.mp3', 'قمر': 'audio/words/qamar.mp3', 'سمكة': 'audio/words/samaka.mp3',
+  'وردة': 'audio/words/warda.mp3', 'موز': 'audio/words/mawz.mp3', 'عنب': 'audio/words/enab.mp3',
+  'بيت': 'audio/words/bayt.mp3', 'طير': 'audio/words/tayr.mp3', 'حصان': 'audio/words/hosan.mp3',
+  'زرافة': 'audio/words/zarafa.mp3', 'سيارة': 'audio/words/sayara.mp3', 'طيارة': 'audio/words/tayara.mp3',
+  'شجرة': 'audio/words/shagara.mp3', 'برتقال': 'audio/words/bortoqan.mp3', 'بطيخ': 'audio/words/batikh.mp3',
+  'أرنب': 'audio/words/arnab.mp3', 'نجمة': 'audio/words/nagma.mp3', 'أسد': 'audio/words/asad.mp3',
+  'فيل': 'audio/words/fil.mp3', 'قرد': 'audio/words/qird.mp3', 'ليمون': 'audio/words/lamon.mp3',
+  'فراولة': 'audio/words/farawla.mp3', 'كمثرى': 'audio/words/komethra.mp3', 'خوخ': 'audio/words/khokh.mp3',
+  'مانجو': 'audio/words/mango.mp3', 'جزر': 'audio/words/gazar.mp3', 'طماطم': 'audio/words/tamatem.mp3',
+  'خيار': 'audio/words/khiar.mp3', 'بطاطس': 'audio/words/batates.mp3', 'بصل': 'audio/words/basal.mp3',
+  'توم': 'audio/words/tom.mp3', 'بروكلي': 'audio/words/brokoli.mp3', 'بتنجان': 'audio/words/betengan.mp3',
+  'ذرة': 'audio/words/dhora.mp3', 'فلفل': 'audio/words/felfel.mp3', 'أتوبيس': 'audio/words/otobis.mp3',
+  'قطر': 'audio/words/qatr.mp3', 'سفينة': 'audio/words/safina.mp3', 'عجلة': 'audio/words/agala.mp3',
+  'موتوسيكل': 'audio/words/motorcycle.mp3', 'هليكوبتر': 'audio/words/helicopter.mp3',
+  'إسعاف': 'audio/words/esaaf.mp3', 'مطافي': 'audio/words/matafi.mp3'
 };
 
 function loadVoices(){
@@ -511,13 +640,11 @@ function speakTTS(text){
 function speak(key, fallbackText = key){
   if(!soundEnabled || !key) return;
   stopAllAudio();
-
   const path = AUDIO_MAP[key];
   if(!path){
     speakTTS(fallbackText);
     return;
   }
-
   const audio = new Audio(path);
   currentAudio = audio;
   audio.onended = ()=>{ if(currentAudio === audio) currentAudio = null; };
@@ -540,7 +667,7 @@ function bouncePic(){
 
 function showTab(id, b){
   stopAllAudio();
-  ['t1','t2','t3','t4','t5','t6','t7'].forEach(x=>{
+  ['t1','t2','t3','t4','t5','t6','t7','t8','t9'].forEach(x=>{
     document.getElementById(x).style.display = 'none';
   });
   document.getElementById(id).style.display = 'block';
@@ -559,25 +686,15 @@ const D = [
   ['م','ميم'],['ن','نون'],['ه','هاء'],['و','واو'],
   ['ي','ياء'],['ة','تاء مربوطة']
 ];
-const HARAKA_NAMES = {
-  '\u064E': 'فتحة',
-  '\u0650': 'كسرة',
-  '\u064F': 'ضمة',
-  '\u0652': 'سكون'
-};
+const HARAKA_NAMES = {'\u064E':'فتحة','\u0650':'كسرة','\u064F':'ضمة','\u0652':'سكون'};
 
 let H='', cur='فراشة', play=false, built='', winTimer=null;
-
-function norm(ch){
-  return ch.replace(/[أإآ]/g,'ا');
-}
-
+function norm(ch){ return ch.replace(/[أإآ]/g,'ا'); }
 function showBuilt(){
   let s = built;
   while(s.length < cur.length){ s += 'ـ'; }
   document.getElementById('built').textContent = play ? s.split('').join(' ') : '';
 }
-
 function togglePlay(){
   play = !play;
   built = '';
@@ -588,16 +705,13 @@ function togglePlay(){
   showBuilt();
   if(play){ speakTTS('اختار حروف ' + cur); }
 }
-
 function pickLetter(d){
+  trackSeen(d[1], true);
   if(!play){
     const s = H ? d[0]+H : d[1];
     document.getElementById('word').textContent = s;
-    if(H){
-      speakTTS(`${d[1]} ${HARAKA_NAMES[H] || ''}`.trim());
-    } else {
-      speak(d[1]);
-    }
+    if(H){ speakTTS(`${d[1]} ${HARAKA_NAMES[H] || ''}`.trim()); }
+    else { speak(d[1]); }
     return;
   }
   const target = cur[built.length];
@@ -605,6 +719,7 @@ function pickLetter(d){
     built += target;
     sfxCorrect();
     addScore(1);
+    recordAnswer(true);
     document.getElementById('msg').style.color = '#0a7a42';
     document.getElementById('msg').textContent = 'صح 👏';
     speak(d[1]);
@@ -620,11 +735,11 @@ function pickLetter(d){
     }
   } else {
     sfxWrong();
+    recordAnswer(false);
     document.getElementById('msg').style.color = '#d32f2f';
     document.getElementById('msg').textContent = 'غلط، جرب حرف تاني';
   }
 }
-
 function draw(){
   const box = document.getElementById('letters');
   box.innerHTML = '';
@@ -637,7 +752,6 @@ function draw(){
     box.appendChild(e);
   });
 }
-
 function setH(code, b){
   H = code ? String.fromCharCode(code) : '';
   document.querySelectorAll('.haraka').forEach(x=>x.classList.remove('active'));
@@ -647,25 +761,20 @@ function setH(code, b){
 draw();
 
 const P = [
-  ['🦋','فراشة'],['🍎','تفاح'],['🐪','جمل'],
-  ['☀️','شمس'],['🌙','قمر'],['🐟','سمكة'],
-  ['🌹','وردة'],['🍌','موز'],['🍇','عنب'],
-  ['🏠','بيت'],['🐦','طير'],['🐴','حصان'],
-  ['🦒','زرافة'],['🚗','سيارة'],['✈️','طيارة'],
-  ['🌳','شجرة'],['🍊','برتقال'],['🍉','بطيخ'],
-  ['🐰','أرنب'],['⭐','نجمة']
+  ['🦋','فراشة'],['🍎','تفاح'],['🐪','جمل'],['☀️','شمس'],['🌙','قمر'],
+  ['🐟','سمكة'],['🌹','وردة'],['🍌','موز'],['🍇','عنب'],['🏠','بيت'],
+  ['🐦','طير'],['🐴','حصان'],['🦒','زرافة'],['🚗','سيارة'],['✈️','طيارة'],
+  ['🌳','شجرة'],['🍊','برتقال'],['🍉','بطيخ'],['🐰','أرنب'],['⭐','نجمة']
 ];
-
 function newPic(){
   clearTimeout(winTimer);
   let p;
-  do {
-    p = P[Math.floor(Math.random()*P.length)];
-  } while(p[1] === cur && P.length > 1);
+  do { p = P[Math.floor(Math.random()*P.length)]; } while(p[1] === cur && P.length > 1);
   document.getElementById('pic').textContent = p[0];
   document.getElementById('picWord').textContent = p[1];
   cur = p[1];
   built = '';
+  trackSeen(cur, false);
   document.getElementById('msg').style.color = '#4a148c';
   document.getElementById('msg').textContent = play ? 'اختار حروف: ' + cur : '';
   showBuilt();
@@ -683,6 +792,7 @@ N.forEach((n,i)=>{
   e.style.background = C[i%8];
   e.textContent = n[0];
   e.onclick = ()=>{
+    trackSeen(n[1], false);
     document.getElementById('numWord').textContent = n[1];
     speak(n[1]);
   };
@@ -700,36 +810,183 @@ COL.forEach(c=>{
   const e = document.createElement('span');
   e.className = 'dotWrap';
   e.innerHTML = `<div class="dot ${c[2]?'dotBorder':''}" style="background:${c[0]}"></div><b>${c[1]}</b>`;
-  e.onclick = ()=>speak(c[1]);
+  e.onclick = ()=>{ trackSeen(c[1], false); speak(c[1]); };
   document.getElementById('colors').appendChild(e);
 });
+
+const WORDS_LIST = {
+  animals:[
+    ['🦁','أسد'],['🐪','جمل'],['🐴','حصان'],['🦒','زرافة'],['🐰','أرنب'],
+    ['🐟','سمكة'],['🦋','فراشة'],['🐦','طير'],['🐘','فيل'],['🐒','قرد']
+  ],
+  fruits:[
+    ['🍎','تفاح'],['🍌','موز'],['🍇','عنب'],['🍊','برتقال'],['🍉','بطيخ'],
+    ['🍋','ليمون'],['🍓','فراولة'],['🍐','كمثرى'],['🍑','خوخ'],['🥭','مانجو']
+  ],
+  veggies:[
+    ['🥕','جزر'],['🍅','طماطم'],['🥒','خيار'],['🥔','بطاطس'],['🧅','بصل'],
+    ['🧄','توم'],['🥦','بروكلي'],['🍆','بتنجان'],['🌽','ذرة'],['🌶️','فلفل']
+  ],
+  transport:[
+    ['🚗','سيارة'],['🚌','أتوبيس'],['🚆','قطر'],['✈️','طيارة'],['🚢','سفينة'],
+    ['🚲','عجلة'],['🛵','موتوسيكل'],['🚁','هليكوبتر'],['🚑','إسعاف'],['🚒','مطافي']
+  ]
+};
 
 function fill(id, a){
   a.forEach(it=>{
     const e = document.createElement('div');
     e.className = 'item';
     e.innerHTML = `${it[0]}<div>${it[1]}</div>`;
-    e.onclick = ()=>speak(it[1]);
+    e.onclick = ()=>{ trackSeen(it[1], false); speak(it[1]); };
     document.getElementById(id).appendChild(e);
   });
 }
+fill('animals', WORDS_LIST.animals);
+fill('fruits', WORDS_LIST.fruits);
+fill('veggies', WORDS_LIST.veggies);
+fill('transport', WORDS_LIST.transport);
 
-fill('animals',[
-  ['🦁','أسد'],['🐪','جمل'],['🐴','حصان'],['🦒','زرافة'],['🐰','أرنب'],
-  ['🐟','سمكة'],['🦋','فراشة'],['🐦','طير'],['🐘','فيل'],['🐒','قرد']
-]);
-fill('fruits',[
-  ['🍎','تفاح'],['🍌','موز'],['🍇','عنب'],['🍊','برتقال'],['🍉','بطيخ'],
-  ['🍋','ليمون'],['🍓','فراولة'],['🍐','كمثرى'],['🍑','خوخ'],['🥭','مانجو']
-]);
-fill('veggies',[
-  ['🥕','جزر'],['🍅','طماطم'],['🥒','خيار'],['🥔','بطاطس'],['🧅','بصل'],
-  ['🧄','توم'],['🥦','بروكلي'],['🍆','بتنجان'],['🌽','ذرة'],['🌶️','فلفل']
-]);
-fill('transport',[
-  ['🚗','سيارة'],['🚌','أتوبيس'],['🚆','قطر'],['✈️','طيارة'],['🚢','سفينة'],
-  ['🚲','عجلة'],['🛵','موتوسيكل'],['🚁','هليكوبتر'],['🚑','إسعاف'],['🚒','مطافي']
-]);
+// === منطق التحدي الصوتي ===
+const ALL_WORDS_UNIQUE = [...P, ...WORDS_LIST.animals, ...WORDS_LIST.fruits, ...WORDS_LIST.veggies, ...WORDS_LIST.transport]
+  .filter((v,i,a)=>a.findIndex(x=>x[1]===v[1])===i);
+
+let quizCat = 'all';
+let quizAnswer = null;
+let quizLocked = false;
+let quizTimer = null;
+
+function getQuizPool(cat){
+  if(cat === 'letters') return D.filter(x=>x[0]!=='ا').map(x=>({type:'letter', label:x[1], display:x[0], speak:x[1]}));
+  if(cat === 'numbers') return N.map(x=>({type:'number', label:x[1], display:x[0], speak:x[1]}));
+  if(cat === 'colors') return COL.map(x=>({type:'color', label:x[1], color:x[0], speak:x[1]}));
+  if(cat === 'words') return ALL_WORDS_UNIQUE.map(x=>({type:'word', label:x[1], emoji:x[0], speak:x[1]}));
+  return [
+    ...getQuizPool('letters'),
+    ...getQuizPool('numbers'),
+    ...getQuizPool('colors'),
+    ...getQuizPool('words')
+  ];
+}
+
+function setQuizCat(cat, btn){
+  quizCat = cat;
+  document.querySelectorAll('.quizCat').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  nextQuizQuestion();
+}
+
+function initQuizTab(){
+  document.getElementById('quizStreak').textContent = stats.streak;
+  if(!quizAnswer) nextQuizQuestion();
+  else replayQuizAudio();
+}
+
+function replayQuizAudio(){
+  if(quizAnswer) speak(quizAnswer.speak);
+}
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function nextQuizQuestion(){
+  clearTimeout(quizTimer);
+  quizLocked = false;
+  document.getElementById('quizMsg').textContent = '';
+
+  const pool = getQuizPool(quizCat);
+  const ans = pool[Math.floor(Math.random()*pool.length)];
+  quizAnswer = ans;
+
+  const opts = [ans];
+  const samePool = getQuizPool(ans.type === 'letter' ? 'letters' : ans.type === 'number' ? 'numbers' : ans.type === 'color' ? 'colors' : 'words');
+  while(opts.length < 4){
+    const cand = samePool[Math.floor(Math.random()*samePool.length)];
+    if(!opts.some(o=>o.label === cand.label)) opts.push(cand);
+  }
+  const mixed = shuffle(opts);
+
+  const box = document.getElementById('quizOptions');
+  box.innerHTML = '';
+  mixed.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className = 'quizOpt';
+    if(opt.type === 'word'){
+      b.innerHTML = `<span class="qEmoji">${opt.emoji}</span><span>${opt.label}</span>`;
+    } else if(opt.type === 'color'){
+      b.innerHTML = `<span class="qColor" style="background:${opt.color}"></span><span>${opt.label}</span>`;
+    } else {
+      b.innerHTML = `<span style="font-size:38px;color:#e65100">${opt.display}</span>`;
+    }
+    b.onclick = ()=>checkQuizOption(opt, b);
+    box.appendChild(b);
+  });
+
+  setTimeout(()=>speak(ans.speak), 200);
+}
+
+function checkQuizOption(opt, btn){
+  if(quizLocked) return;
+  const msg = document.getElementById('quizMsg');
+  if(opt.label === quizAnswer.label){
+    quizLocked = true;
+    btn.classList.add('correct');
+    sfxCorrect();
+    addScore(3);
+    recordAnswer(true);
+    trackSeen(opt.label, opt.type === 'letter');
+    msg.style.color = '#0a7a42';
+    msg.textContent = `🎉 صح! (${opt.label}) +3 نجوم`;
+    if(stats.streak % 5 === 0) launchConfetti();
+    quizTimer = setTimeout(nextQuizQuestion, 1400);
+  } else {
+    btn.classList.add('wrong');
+    sfxWrong();
+    recordAnswer(false);
+    msg.style.color = '#d32f2f';
+    msg.textContent = 'غلط، اسمع تاني وجرب';
+    setTimeout(()=>btn.classList.remove('wrong'), 500);
+  }
+}
+
+// === منطق الإحصائيات ===
+const TOTAL_UNIQUE_LETTERS = D.filter((v,i,a)=>a.findIndex(x=>x[1]===v[1])===i).length;
+const TOTAL_UNIQUE_ITEMS = N.length + COL.length + ALL_WORDS_UNIQUE.length;
+
+function renderStats(){
+  const totalAns = stats.correct + stats.wrong;
+  const acc = totalAns ? Math.round((stats.correct / totalAns) * 100) : 0;
+
+  document.getElementById('stScore').textContent = score;
+  document.getElementById('stCorrect').textContent = stats.correct;
+  document.getElementById('stAccuracy').textContent = acc + '%';
+  document.getElementById('stBestStreak').textContent = stats.bestStreak;
+
+  const lCount = Math.min(stats.seenLetters.length, TOTAL_UNIQUE_LETTERS);
+  const wCount = Math.min(stats.seenItems.length, TOTAL_UNIQUE_ITEMS);
+
+  document.getElementById('stLettersTxt').textContent = `${lCount} / ${TOTAL_UNIQUE_LETTERS}`;
+  document.getElementById('stLettersBar').style.width = `${Math.round((lCount / TOTAL_UNIQUE_LETTERS) * 100)}%`;
+
+  document.getElementById('stWordsTxt').textContent = `${wCount} / ${TOTAL_UNIQUE_ITEMS}`;
+  document.getElementById('stWordsBar').style.width = `${Math.round((wCount / TOTAL_UNIQUE_ITEMS) * 100)}%`;
+}
+
+function resetStats(){
+  if(!confirm('هل تريد تصفير كل الإحصائيات والنجوم؟')) return;
+  score = 0;
+  localStorage.setItem('ar_score', '0');
+  document.getElementById('score').textContent = '0';
+  stats = {correct:0, wrong:0, streak:0, bestStreak:0, seenLetters:[], seenItems:[]};
+  saveStats();
+  renderStats();
+}
 </script>
 </body>
 </html>
