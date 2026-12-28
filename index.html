@@ -29,8 +29,30 @@ body{
   justify-content:space-between;
   padding:2px 6px;
   margin-bottom:6px;
+  gap:8px;
 }
 h2{color:#e65100;font-size:20px;margin:0;text-shadow:1px 1px 0 #fff}
+.headerActions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.soundBtn{
+  background:#fff;
+  color:#e65100;
+  border:2px solid #ffb300;
+  border-radius:20px;
+  padding:3px 10px;
+  font-size:17px;
+  line-height:1.2;
+  box-shadow:0 2px 5px rgba(0,0,0,.1);
+  margin:0;
+}
+.soundBtn.muted{
+  opacity:.75;
+  border-color:#90a4ae;
+  color:#546e7a;
+}
 .scoreBox{
   background:#fff;
   border:2px solid #ffb300;
@@ -190,7 +212,10 @@ p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
 
 <div class="header">
   <h2>🌟 العربية من الصفر</h2>
-  <div class="scoreBox" id="scoreBox">⭐ <span id="score">0</span></div>
+  <div class="headerActions">
+    <button class="soundBtn" id="soundBtn" type="button" onclick="toggleSound()" aria-label="كتم أو تشغيل الصوت">🔊</button>
+    <div class="scoreBox" id="scoreBox">⭐ <span id="score">0</span></div>
+  </div>
 </div>
 
 <div class="tabs">
@@ -203,7 +228,7 @@ p{font-size:16px;margin:3px;color:#455a64;font-weight:bold}
   <button class="tab" onclick="showTab('t7',this)">المواصلات</button>
 </div>
 
-<div id="t1">
+<div id="t1" class="scroll">
   <div class="card">
     <div class="picRow">
       <div id="pic" onclick="bouncePic();speak(cur)">🦋</div>
@@ -259,22 +284,38 @@ function addScore(pts){
   b.classList.add('pop');
 }
 
+// حالة الصوت
+let soundEnabled = localStorage.getItem('ar_sound') !== 'false';
+let voicesCache = [];
+let currentAudio = null;
+
+function syncSoundButton(){
+  const btn = document.getElementById('soundBtn');
+  if(!btn) return;
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('muted', !soundEnabled);
+}
+syncSoundButton();
+
 // مؤثرات صوتية مدمجة (Web Audio API)
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
 function initAudio(){
+  if(!soundEnabled || !AudioCtx) return null;
   if(!audioCtx) audioCtx = new AudioCtx();
-  if(audioCtx.state === 'suspended') audioCtx.resume();
+  if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  return audioCtx;
 }
 function playTone(freq, dur, type='sine', delay=0, vol=0.25){
-  initAudio();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
+  const ctx = initAudio();
+  if(!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.value = freq;
   osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const t = audioCtx.currentTime + delay;
+  gain.connect(ctx.destination);
+  const t = ctx.currentTime + delay;
   gain.gain.setValueAtTime(vol, t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
   osc.start(t);
@@ -307,8 +348,6 @@ function launchConfetti(){
 }
 
 // نظام الملفات الصوتية الجاهزة (audio/*.mp3) + احتياطي TTS
-let currentAudio = null;
-
 const AUDIO_MAP = {
   'ألف': 'audio/letters/alef.mp3',
   'باء': 'audio/letters/baa.mp3',
@@ -410,34 +449,85 @@ const AUDIO_MAP = {
   'مطافي': 'audio/words/matafi.mp3'
 };
 
-function speakTTS(t){
+function loadVoices(){
+  if('speechSynthesis' in window){
+    voicesCache = speechSynthesis.getVoices() || [];
+  }
+}
+loadVoices();
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function stopAllAudio(){
+  if(currentAudio){
+    currentAudio.onended = null;
+    currentAudio.onerror = null;
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+  }
+}
+
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('ar_sound', String(soundEnabled));
+  syncSoundButton();
+  if(!soundEnabled){
+    stopAllAudio();
+    if(audioCtx && audioCtx.state === 'running'){
+      audioCtx.suspend().catch(()=>{});
+    }
+  } else {
+    initAudio();
+  }
+}
+
+function pickArabicVoice(){
+  if(!voicesCache.length) loadVoices();
+  return (
+    voicesCache.find(v => /ar[-_]EG/i.test(v.lang)) ||
+    voicesCache.find(v => /^ar/i.test(v.lang)) ||
+    null
+  );
+}
+
+function speakTTS(text){
+  if(!soundEnabled || !text || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(t);
-  u.lang = 'ar-EG';
+  const u = new SpeechSynthesisUtterance(text);
+  const voice = pickArabicVoice();
+  if(voice) u.voice = voice;
+  u.lang = voice ? voice.lang : 'ar-EG';
   u.rate = 0.78;
   u.pitch = 1.05;
   u.volume = 1;
   speechSynthesis.speak(u);
 }
 
-function speak(t){
-  if(!t) return;
-  const path = AUDIO_MAP[t];
+function speak(key, fallbackText = key){
+  if(!soundEnabled || !key) return;
+  stopAllAudio();
 
-  if(currentAudio){
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-  }
-
+  const path = AUDIO_MAP[key];
   if(!path){
-    speakTTS(t);
+    speakTTS(fallbackText);
     return;
   }
 
   const audio = new Audio(path);
   currentAudio = audio;
-  audio.play().catch(() => {
-    speakTTS(t);
+  audio.onended = ()=>{ if(currentAudio === audio) currentAudio = null; };
+  audio.onerror = ()=>{
+    if(currentAudio === audio) currentAudio = null;
+    speakTTS(fallbackText);
+  };
+  audio.play().catch(()=>{
+    if(currentAudio === audio) currentAudio = null;
+    speakTTS(fallbackText);
   });
 }
 
@@ -449,6 +539,7 @@ function bouncePic(){
 }
 
 function showTab(id, b){
+  stopAllAudio();
   ['t1','t2','t3','t4','t5','t6','t7'].forEach(x=>{
     document.getElementById(x).style.display = 'none';
   });
@@ -468,8 +559,14 @@ const D = [
   ['م','ميم'],['ن','نون'],['ه','هاء'],['و','واو'],
   ['ي','ياء'],['ة','تاء مربوطة']
 ];
+const HARAKA_NAMES = {
+  '\u064E': 'فتحة',
+  '\u0650': 'كسرة',
+  '\u064F': 'ضمة',
+  '\u0652': 'سكون'
+};
 
-let H='', cur='فراشة', play=false, built='';
+let H='', cur='فراشة', play=false, built='', winTimer=null;
 
 function norm(ch){
   return ch.replace(/[أإآ]/g,'ا');
@@ -484,6 +581,7 @@ function showBuilt(){
 function togglePlay(){
   play = !play;
   built = '';
+  clearTimeout(winTimer);
   document.getElementById('playBtn').classList.toggle('active', play);
   document.getElementById('msg').style.color = '#4a148c';
   document.getElementById('msg').textContent = play ? 'اختار حروف: ' + cur : '';
@@ -496,7 +594,7 @@ function pickLetter(d){
     const s = H ? d[0]+H : d[1];
     document.getElementById('word').textContent = s;
     if(H){
-      speakTTS(s);
+      speakTTS(`${d[1]} ${HARAKA_NAMES[H] || ''}`.trim());
     } else {
       speak(d[1]);
     }
@@ -518,7 +616,7 @@ function pickLetter(d){
       bouncePic();
       document.getElementById('msg').textContent = '🎉 برافو! +5 نجوم';
       setTimeout(()=>speakTTS('برافو ' + cur), 600);
-      setTimeout(()=>{ built=''; newPic(); showBuilt(); }, 2400);
+      winTimer = setTimeout(()=>{ built=''; newPic(); showBuilt(); }, 2400);
     }
   } else {
     sfxWrong();
@@ -559,6 +657,7 @@ const P = [
 ];
 
 function newPic(){
+  clearTimeout(winTimer);
   let p;
   do {
     p = P[Math.floor(Math.random()*P.length)];
